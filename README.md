@@ -1,0 +1,89 @@
+# Дистилляция диффузионных моделей: этап 1
+
+Локальный учебный проект: **Progressive Distillation**, CIFAR-10 32×32,
+замороженный `google/ddpm-cifar10-32`, вычисления генератора на Apple MPS.
+GitHub remote не настроен. Обучение учеников относится к этапу 2 и здесь
+не выдаётся за выполненный эксперимент.
+
+Фактический baseline на Apple M3 Pro: **FID 32.175** (2048 generated /
+10 000 test), **32 NFE**, **246.10 с** на всю выборку. Медиана отдельного
+тайминга: **133.77 мс/изображение при batch=32** (3 повтора). Это throughput,
+не измеренная batch=1 latency; FID учебной выборки не сравнивается с FID-50k.
+
+## Материалы сдачи
+
+- [Промежуточный отчёт, 6 страниц](reports/stage1_report.pdf).
+- [Численные результаты](results/baseline/metrics.json),
+  [окружение](results/baseline/environment.json),
+  [сетка из первых 64 изображений](results/baseline/samples.png).
+- [Теория и формулы](docs/method.md),
+  [план и протокол экспериментов](docs/experiments.md),
+  [источники и лицензии](docs/data_and_licenses.md).
+- Личный конспект: `private/defense/guide.md`. Весь каталог `private/`
+  исключён из Git, в будущую публичную сдачу не попадёт.
+
+## Запуск с нуля
+
+Требуется Apple Silicon Mac и Python 3.11+. Все команды выполняются из
+корня репозитория. По умолчанию нет автоматического CPU fallback для MPS.
+Модель и данные скачиваются из публичных источников, HF-токен не нужен.
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements-lock.txt
+uv pip install --python .venv/bin/python --no-deps -e .
+.venv/bin/python -m diffdistill.cli prepare
+.venv/bin/python -m diffdistill.cli baseline
+.venv/bin/python -m diffdistill.cli fid --metric-device mps
+.venv/bin/python scripts/build_report.py
+```
+
+Для первого smoke-прогона (не использовать его FID как итоговую оценку):
+
+```bash
+.venv/bin/python -m diffdistill.cli baseline \
+  --num-samples 32 --batch-size 16 --output results/smoke
+```
+
+FID использует совместимые с TensorFlow веса Inception из `torch-fidelity`,
+2048 признаков, RGB uint8 и штатный resize библиотеки. Это **не** FID по
+обычному классификатору torchvision. Число синтетических изображений и
+размер референса явно записываются в JSON. На этапе 1 один seed генерации;
+три повтора измерения времени не являются тремя независимыми FID-прогонами.
+
+## Проверки
+
+```bash
+.venv/bin/ruff check src scripts tests
+.venv/bin/ruff format --check src scripts tests
+.venv/bin/pytest -q
+.venv/bin/python scripts/verify_submission.py
+```
+
+Тесты проверяют согласие DDIM с Diffusers, точность двухшаговой цели,
+точное NFE, независимость учителя/ученика, градиенты, воспроизводимость
+шума и FID на распределениях с аналитически известным расстоянием.
+
+Дополнительно выполнен `scripts/check_mps_training.py`: реальный backward
+через PD, полный 4-шаговый генератор и CNN-дискриминатор на MPS. Градиенты
+конечны, у учителя градиентов нет, **optimizer updates = 0**. Результат:
+`results/mps-readiness.json`; это техническая проверка, не обучение ученика.
+
+## Структура
+
+| Каталог | Содержимое |
+|---|---|
+| `src/diffdistill/` | Данные, модели, DDIM, distillation target, baseline, FID |
+| `configs/` | Фактическая конфигурация baseline и план этапа 2 |
+| `docs/` | Формулы, методика, ограничения и критерии успеха |
+| `scripts/` | Воспроизводимая сборка отчёта и проверка сдачи |
+| `tests/` | Численные и контрактные проверки |
+| `results/` | Метрики, конфигурация, визуальные результаты, manifests |
+| `reports/` | PDF для сдачи |
+| `data/`, `models/` | Крупные локальные активы, исключены из Git |
+| `private/` | Только личная подготовка к защите, исключена из Git |
+
+В скачанных весах разрешён только safetensors. Учитель не обучается;
+его точная ревизия и SHA-256 сохранены. Реальные изображения CIFAR-10
+и веса не включаются в Git. Размер выборки, сетка времени и вариант
+сэмплера являются частью определения нашего baseline.

@@ -1,0 +1,20 @@
+{
+  "method": "progressive_distillation",
+  "grid": [32, 16, 8, 4],
+  "common_checkpoint": "student-4step-common.pt",
+  "warmup_updates_per_stage": 10000,
+  "continuation_updates": 5000,
+  "batch_size": 32,
+  "gradient_accumulation": 2,
+  "student_lr": 0.00001,
+  "discriminator_lr": 0.0001,
+  "optimizer": "AdamW",
+  "gan_weights": [0.0, 0.001, 0.01, 0.1],
+  "training_seeds": [17, 42, 73],
+  "primary_student_steps": 4,
+  "evaluation_every_updates": 500,
+  "final_generated_samples": 10000,
+  "reference": "cifar10-test-10000",
+  "discriminator": "three strided conv blocks, spectral norm, hinge loss",
+  "status": "planned; stage 2 has not been trained"
+}

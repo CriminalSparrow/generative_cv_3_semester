@@ -1,0 +1,6 @@
+{
+  "images_sha256": "d9fe12ae7caf80b79749d0b4470d74c81b4136202aeeaa088c34f6afb3ad7d33",
+  "count": 2048,
+  "features": 2048,
+  "extractor": "torch-fidelity 0.3.0 inception-v3-compat"
+}

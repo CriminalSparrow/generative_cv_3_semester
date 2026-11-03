@@ -1,0 +1,10 @@
+{
+  "source": "https://www.cs.toronto.edu/~kriz/cifar.html",
+  "mirror": "https://huggingface.co/datasets/uoft-cs/cifar10",
+  "revision": "0b2714987fa478483af9968de7c934580d0bb9a2",
+  "parquet_sha256": "8428b53a88a11ac374111006708df51469e315a22ac6d66470afd9c78d2ae883",
+  "pixels_sha256": "c5b8e1d062f7373a5bc758689b1b9c2a7caf093109b95ceb98cecaf2bd266807",
+  "count": 50000,
+  "split": "train",
+  "license": "unknown in mirror card; no explicit original license"
+}

@@ -1,0 +1,11 @@
+{
+  "model_id": "google/ddpm-cifar10-32",
+  "revision": "267b167dc01f0e4e61923ea244e8b988f84deb80",
+  "checksums": {
+    "models/teacher/model_index.json": "f0fe13ac3b4ae424cc9bd6d3dadf02c0dc8621d4f793659faf0915427d575dd0",
+    "models/teacher/config.json": "49579448cd5728fb83f14186de12464eee143d2f5dccb11b8e13744d712eae9d",
+    "models/teacher/diffusion_pytorch_model.safetensors": "1558dbe3fb093b0857d473e376b711eeda1b186c557be5e85b3a56300cd49f0f",
+    "models/teacher/README.md": "a5552a1a9ca743db1788cc714841ef44366e91437e2fde1c85aea7152f11e317",
+    "models/teacher/scheduler_config.json": "da5d9d26605d2aab854e8f2f2b26d3a407618de17b948bdb7d3846fb0561c7d3"
+  }
+}

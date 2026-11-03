@@ -1,0 +1,15 @@
+{
+  "model_id": "google/ddpm-cifar10-32",
+  "revision": "267b167dc01f0e4e61923ea244e8b988f84deb80",
+  "device": "mps",
+  "dtype": "float32",
+  "dataset_revision": "0b2714987fa478483af9968de7c934580d0bb9a2",
+  "seed": 20261103,
+  "num_samples": 2048,
+  "batch_size": 32,
+  "teacher_steps": 32,
+  "timing_repeats": 3,
+  "timing_batch_size": 32,
+  "fid_reference": "cifar10-test-10000",
+  "output": "results/baseline"
+}

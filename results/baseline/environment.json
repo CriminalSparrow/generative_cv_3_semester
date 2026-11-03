@@ -1,0 +1,11 @@
+{
+  "python": "3.12.13",
+  "platform": "macOS-27.2-arm64-arm-64bit",
+  "chip": "Apple M3 Pro",
+  "torch": "2.15.0",
+  "torchvision": "0.29.2",
+  "diffusers": "0.42.1",
+  "mps_available": true,
+  "mps_fallback": "disabled",
+  "threads": 4
+}

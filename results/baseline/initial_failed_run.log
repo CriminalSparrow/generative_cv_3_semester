@@ -1,0 +1,100 @@
+Cannot initialize model with low cpu memory usage because `accelerate` was not found in the environment. Defaulting to `low_cpu_mem_usage=False`. It is strongly recommended to install `accelerate` for faster and less memory-intense model loading. You can do so with: 
+```
+pip install accelerate
+```
+.
+Generated 32/2048; batch 4.069s
+Generated 64/2048; batch 4.343s
+Generated 96/2048; batch 4.293s
+Generated 128/2048; batch 4.228s
+Generated 160/2048; batch 4.052s
+Generated 192/2048; batch 4.124s
+Generated 224/2048; batch 4.106s
+Generated 256/2048; batch 4.093s
+Generated 288/2048; batch 4.126s
+Generated 320/2048; batch 4.088s
+Generated 352/2048; batch 4.145s
+Generated 384/2048; batch 4.239s
+Generated 416/2048; batch 4.350s
+Generated 448/2048; batch 4.238s
+Generated 480/2048; batch 4.324s
+Generated 512/2048; batch 4.098s
+Generated 544/2048; batch 4.012s
+Generated 576/2048; batch 4.044s
+Generated 608/2048; batch 4.037s
+Generated 640/2048; batch 4.016s
+Generated 672/2048; batch 4.206s
+Generated 704/2048; batch 4.250s
+Generated 736/2048; batch 4.231s
+Generated 768/2048; batch 4.261s
+Generated 800/2048; batch 4.277s
+Generated 832/2048; batch 4.135s
+Generated 864/2048; batch 4.036s
+Generated 896/2048; batch 4.289s
+Generated 928/2048; batch 4.242s
+Generated 960/2048; batch 4.196s
+Generated 992/2048; batch 4.287s
+Generated 1024/2048; batch 4.265s
+Generated 1056/2048; batch 4.232s
+Generated 1088/2048; batch 4.025s
+Generated 1120/2048; batch 4.084s
+Generated 1152/2048; batch 4.028s
+Generated 1184/2048; batch 4.049s
+Generated 1216/2048; batch 4.054s
+Generated 1248/2048; batch 4.015s
+Generated 1280/2048; batch 4.057s
+Generated 1312/2048; batch 4.044s
+Generated 1344/2048; batch 4.049s
+Generated 1376/2048; batch 4.041s
+Generated 1408/2048; batch 4.029s
+Generated 1440/2048; batch 4.066s
+Generated 1472/2048; batch 4.044s
+Generated 1504/2048; batch 4.014s
+Generated 1536/2048; batch 4.082s
+Generated 1568/2048; batch 4.067s
+Generated 1600/2048; batch 4.053s
+Generated 1632/2048; batch 4.001s
+Generated 1664/2048; batch 4.074s
+Generated 1696/2048; batch 4.055s
+Generated 1728/2048; batch 4.013s
+Generated 1760/2048; batch 4.045s
+Generated 1792/2048; batch 3.998s
+Generated 1824/2048; batch 4.090s
+Generated 1856/2048; batch 4.007s
+Generated 1888/2048; batch 4.039s
+Generated 1920/2048; batch 4.065s
+Generated 1952/2048; batch 4.046s
+Generated 1984/2048; batch 4.077s
+Generated 2016/2048; batch 4.057s
+Generated 2048/2048; batch 3.893s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/egor.sokolov/Documents/Projects/MIPT 3 semester/Generative CV/src/diffdistill/cli.py", line 41, in <module>
+    main()
+  File "/Users/egor.sokolov/Documents/Projects/MIPT 3 semester/Generative CV/src/diffdistill/cli.py", line 33, in main
+    run(config)
+  File "/Users/egor.sokolov/Documents/Projects/MIPT 3 semester/Generative CV/src/diffdistill/baseline.py", line 117, in run
+    "state_dict_equal": equal,
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/egor.sokolov/Documents/Projects/MIPT 3 semester/Generative CV/src/diffdistill/runtime.py", line 42, in save_json
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/egor.sokolov/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/Users/egor.sokolov/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/json/encoder.py", line 202, in encode
+    chunks = list(chunks)
+             ^^^^^^^^^^^^
+  File "/Users/egor.sokolov/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/json/encoder.py", line 432, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "/Users/egor.sokolov/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/Users/egor.sokolov/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/Users/egor.sokolov/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/json/encoder.py", line 439, in _iterencode
+    o = _default(o)
+        ^^^^^^^^^^^
+  File "/Users/egor.sokolov/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type PosixPath is not JSON serializable

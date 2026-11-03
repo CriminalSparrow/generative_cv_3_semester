@@ -1,0 +1,69 @@
+{
+  "config": {
+    "sample_size": 32,
+    "in_channels": 3,
+    "out_channels": 3,
+    "center_input_sample": false,
+    "time_embedding_type": "positional",
+    "time_embedding_dim": null,
+    "freq_shift": 1,
+    "flip_sin_to_cos": false,
+    "down_block_types": [
+      "DownBlock2D",
+      "AttnDownBlock2D",
+      "DownBlock2D",
+      "DownBlock2D"
+    ],
+    "mid_block_type": "UNetMidBlock2D",
+    "up_block_types": [
+      "UpBlock2D",
+      "UpBlock2D",
+      "AttnUpBlock2D",
+      "UpBlock2D"
+    ],
+    "block_out_channels": [
+      128,
+      256,
+      256,
+      256
+    ],
+    "layers_per_block": 2,
+    "mid_block_scale_factor": 1,
+    "downsample_padding": 0,
+    "downsample_type": "conv",
+    "upsample_type": "conv",
+    "dropout": 0.0,
+    "act_fn": "silu",
+    "attention_head_dim": null,
+    "norm_num_groups": 32,
+    "attn_norm_num_groups": null,
+    "norm_eps": 1e-06,
+    "resnet_time_scale_shift": "default",
+    "add_attention": true,
+    "class_embed_type": null,
+    "num_class_embeds": null,
+    "num_train_timesteps": null,
+    "_use_default_values": [
+      "mid_block_type",
+      "attn_norm_num_groups",
+      "add_attention",
+      "time_embedding_dim",
+      "resnet_time_scale_shift",
+      "num_train_timesteps",
+      "num_class_embeds",
+      "downsample_type",
+      "upsample_type",
+      "class_embed_type",
+      "dropout"
+    ],
+    "_class_name": "UNet2DModel",
+    "_diffusers_version": "0.0.4",
+    "_name_or_path": "/Users/egor.sokolov/Documents/Projects/MIPT 3 semester/Generative CV/models/teacher"
+  },
+  "parameter_count": 35746307,
+  "teacher_frozen": true,
+  "student_trainable": true,
+  "state_dict_equal": true,
+  "independent_storage": true,
+  "discriminator_parameters": 662977
+}
