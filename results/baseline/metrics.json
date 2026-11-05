@@ -143,5 +143,28 @@
   "fid_reference": "data/cifar10-test",
   "fid_protocol": "uint8 RGB PNG; torch-fidelity internal resizing",
   "fid_limitation": "Finite-sample bias; not comparable to FID-50k.",
-  "inception_weights_sha256": "6726825d0af5f729cebd5821db510b11b1cfad8faad88a03f1befd49fb9129b2"
+  "inception_weights_sha256": "6726825d0af5f729cebd5821db510b11b1cfad8faad88a03f1befd49fb9129b2",
+  "generated_images": {
+    "images_sha256": "d9fe12ae7caf80b79749d0b4470d74c81b4136202aeeaa088c34f6afb3ad7d33",
+    "count": 2048,
+    "pixels_sha256": "c3c1f1b868ea3bf525322340606283927a19719ca18c5efda54edb56634eedbb"
+  },
+  "reference_images": {
+    "images_sha256": "4d5836f36a2cd9a0ee35f12ca28b89055ba5b99fbed86d89cef6f561e902fec6",
+    "count": 10000,
+    "pixels_sha256": "f9b1e2130bab680db56eb06d886f7f1ad0f1183907ceff4659d1735c890f5b04"
+  },
+  "fid_feature_protocol": {
+    "schema": 2,
+    "extractor": "inception-v3-compat",
+    "features": 2048,
+    "weights_sha256": "6726825d0af5f729cebd5821db510b11b1cfad8faad88a03f1befd49fb9129b2",
+    "torch_fidelity_version": "0.3.0",
+    "torch_version": "2.15.0",
+    "device": "mps",
+    "dtype": "float32",
+    "batch_size": 64,
+    "preprocessing": "RGB uint8; torch-fidelity internal TF1 resize"
+  },
+  "fid_evaluated_at_utc": "2026-11-05T10:02:17.604959+00:00"
 }

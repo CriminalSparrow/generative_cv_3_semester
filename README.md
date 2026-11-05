@@ -33,10 +33,17 @@ uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements-lock.txt
 uv pip install --python .venv/bin/python --no-deps -e .
 .venv/bin/python -m diffdistill.cli prepare
-.venv/bin/python -m diffdistill.cli baseline
-.venv/bin/python -m diffdistill.cli fid --metric-device mps
-.venv/bin/python scripts/build_report.py
+.venv/bin/python -m diffdistill.cli baseline --output results/reproduction
+.venv/bin/python -m diffdistill.cli fid \
+  --output results/reproduction --metric-device mps
+.venv/bin/python scripts/build_report.py \
+  --results results/reproduction --output reports/reproduced_report.pdf
 ```
+
+Каждый запуск требует новый output-каталог, включая повтор после сбоя.
+Это сохраняет исходный `results/baseline/` и исключает смешивание старых
+метрик с частично перезаписанными изображениями. Для следующего повтора
+выберите другое имя вместо `results/reproduction`.
 
 Для первого smoke-прогона (не использовать его FID как итоговую оценку):
 
@@ -58,15 +65,22 @@ FID использует совместимые с TensorFlow веса Inception
 .venv/bin/ruff format --check src scripts tests
 .venv/bin/pytest -q
 .venv/bin/python scripts/verify_submission.py
+# Дополнительно, только в локальной рабочей копии с личным конспектом:
+.venv/bin/python scripts/verify_submission.py --include-private
 ```
 
 Тесты проверяют согласие DDIM с Diffusers, точность двухшаговой цели,
 точное NFE, независимость учителя/ученика, градиенты, воспроизводимость
 шума и FID на распределениях с аналитически известным расстоянием.
+Регрессионные тесты защищают предыдущие результаты от перезаписи,
+проверяют полную выборку, ревизию и хеш весов, происхождение FID-кеша
+и возможность проверить публичную сдачу без ignored-файлов.
 
 Дополнительно выполнен `scripts/check_mps_training.py`: реальный backward
-через PD, полный 4-шаговый генератор и CNN-дискриминатор на MPS. Градиенты
-конечны, у учителя градиентов нет, **optimizer updates = 0**. Результат:
+через PD, полный 4-шаговый генератор и CNN-дискриминатор на MPS. Нормы
+PD/GAN-градиентов проверены раздельно: конечны и ненулевые; у учителя
+градиентов нет, buffers D на G-update неизменны, **optimizer updates = 0**.
+Результат:
 `results/mps-readiness.json`; это техническая проверка, не обучение ученика.
 
 ## Структура

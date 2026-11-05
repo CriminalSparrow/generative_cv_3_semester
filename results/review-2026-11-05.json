@@ -1,0 +1,49 @@
+{
+  "original_fid": 32.175323037773495,
+  "independent_psd_eigen_fid": 32.175323032994754,
+  "difference": -4.778740958499839e-09,
+  "method": "Symmetric PSD covariance square root, independent of product sqrtm",
+  "review_date": "2026-11-05",
+  "fid_mps_reextracted": 32.175323037773495,
+  "original_generation_measurements_preserved": true,
+  "noise_tensor_and_hash_verified": true,
+  "teacher_weights_and_revision_verified": true,
+  "generated_and_reference_images_verified": true,
+  "tests_passed": 66,
+  "ruff_check": "passed",
+  "pdf_pages": 6,
+  "pdf_all_pages_visually_reviewed": true,
+  "smoke_generation": {
+    "device": "mps",
+    "images": 8,
+    "nfe": 32,
+    "status": "sampling_complete"
+  },
+  "mps_backward": {
+    "device": "mps",
+    "batch": 2,
+    "student_nfe_gan": 4,
+    "optimizer_updates": 0,
+    "pd_loss": 0.00019712746143341064,
+    "gan_loss": -0.0455382838845253,
+    "d_loss": 1.990119457244873,
+    "student_gradients_finite": true,
+    "discriminator_gradients_finite": true,
+    "pd_gradient_norm": 0.12434093654155731,
+    "gan_gradient_norm": 3.9671471118927,
+    "d_gradient_norm": 3.0434837341308594,
+    "gan_saturated_fraction": 0.0,
+    "discriminator_buffers_frozen_during_g_update": true,
+    "teacher_has_no_grad": true,
+    "checked_at_utc": "2026-11-05T10:02:22.792739+00:00",
+    "purpose": "technical backward check, not trained student evidence"
+  },
+  "changes": [
+    "Immutable run directories and atomic finite JSON",
+    "Model identity and weights integrity validation",
+    "FID sample cardinality, reference pixels and cache provenance",
+    "Public submission verification without private artifacts",
+    "Separate nonzero PD/GAN gradients and frozen spectral-norm buffers",
+    "Correct U-Net architecture, common microbatch and evaluation protocol"
+  ]
+}

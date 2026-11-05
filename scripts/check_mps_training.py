@@ -1,6 +1,7 @@
 """Check real PD/GAN backward on MPS without any optimizer updates."""
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -25,11 +26,21 @@ from diffdistill.runtime import device, save_json, synchronize
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def finite_gradients(model):
-    gradients = [p.grad for p in model.parameters() if p.grad is not None]
-    return bool(gradients) and all(
-        bool(torch.isfinite(gradient).all()) for gradient in gradients
+def gradient_norm(loss, parameters):
+    """Each loss must independently produce a finite, nonzero gradient."""
+    gradients = torch.autograd.grad(loss, tuple(parameters))
+    norm = torch.linalg.vector_norm(
+        torch.stack(
+            [
+                torch.linalg.vector_norm(gradient.detach())
+                for gradient in gradients
+            ]
+        )
     )
+    value = float(norm.cpu())
+    if not np.isfinite(value) or value <= 0:
+        raise ValueError("Loss has zero or non-finite gradient norm.")
+    return value
 
 
 def main():
@@ -41,7 +52,8 @@ def main():
     student = initialize_student(teacher)
     discriminator = Discriminator().to(target)
     alphas = scheduler.alphas_cumprod.to(target)
-    clean = np.load(ROOT / "data/cifar10-train.npz")["images"][:2]
+    train_ids = np.load(ROOT / "data/split-indices.npz")["train"][:2]
+    clean = np.load(ROOT / "data/cifar10-train.npz")["images"][train_ids]
     clean = torch.from_numpy(clean).permute(0, 3, 1, 2).to(target)
     clean = clean.float() / 127.5 - 1
     noise = torch.randn(2, 3, 32, 32).to(target)
@@ -51,17 +63,26 @@ def main():
     noisy = alpha * clean + sigma * noise
     expected = progressive_target(teacher, noisy, t, middle, end, alphas)
     pd_loss = distillation_loss(student, noisy, expected, t, alphas)
-    discriminator.requires_grad_(False)
-    fake = sample(student, alphas, noise, grid[::8]).clamp(-1, 1)
+    pd_norm = gradient_norm(pd_loss, student.parameters())
+    discriminator.eval().requires_grad_(False)
+    before = {
+        name: value.clone() for name, value in discriminator.named_buffers()
+    }
+    raw_fake = sample(student, alphas, noise, grid[::8])
+    saturated = float((raw_fake.detach().abs() >= 1).float().mean().cpu())
+    fake = raw_fake.clamp(-1, 1)
     gan_loss = generator_loss(discriminator(fake))
-    (pd_loss + 0.01 * gan_loss).backward()
-    generator_finite = finite_gradients(student)
+    gan_norm = gradient_norm(gan_loss, student.parameters())
+    buffers_frozen = all(
+        torch.equal(before[name], value)
+        for name, value in discriminator.named_buffers()
+    )
     teacher_has_no_grad = all(p.grad is None for p in teacher.parameters())
-    discriminator.requires_grad_(True)
+    discriminator.train().requires_grad_(True)
     d_loss = discriminator_loss(
         discriminator(clean), discriminator(fake.detach())
     )
-    d_loss.backward()
+    d_norm = gradient_norm(d_loss, discriminator.parameters())
     synchronize(target)
     result = {
         "device": "mps",
@@ -71,13 +92,19 @@ def main():
         "pd_loss": float(pd_loss.detach().cpu()),
         "gan_loss": float(gan_loss.detach().cpu()),
         "d_loss": float(d_loss.detach().cpu()),
-        "student_gradients_finite": generator_finite,
-        "discriminator_gradients_finite": finite_gradients(discriminator),
+        "student_gradients_finite": True,
+        "discriminator_gradients_finite": True,
+        "pd_gradient_norm": pd_norm,
+        "gan_gradient_norm": gan_norm,
+        "d_gradient_norm": d_norm,
+        "gan_saturated_fraction": saturated,
+        "discriminator_buffers_frozen_during_g_update": buffers_frozen,
         "teacher_has_no_grad": teacher_has_no_grad,
+        "checked_at_utc": datetime.now(timezone.utc).isoformat(),
         "purpose": "technical backward check, not trained student evidence",
     }
-    assert generator_finite and teacher_has_no_grad
-    assert result["discriminator_gradients_finite"]
+    if not teacher_has_no_grad or not buffers_frozen:
+        raise ValueError("Frozen teacher/discriminator state was modified.")
     save_json(ROOT / "results/mps-readiness.json", result)
     print(result)
 

@@ -1,7 +1,10 @@
 """Build the six-page Russian stage-1 report from measured JSON artifacts."""
 
+import argparse
 import json
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -54,13 +57,16 @@ def fonts():
     raise RuntimeError("Install Arial or DejaVu Sans for Cyrillic PDF.")
 
 
-def build():
-    metrics = read("results/baseline/metrics.json")
+def build(results="results/baseline", output="reports/stage1_report.pdf"):
+    results = ROOT / results
+    metrics = read(results / "metrics.json")
     if metrics["status"] != "complete":
         raise RuntimeError("Measured baseline and FID must be complete.")
-    env = read("results/baseline/environment.json")
-    arch = read("results/baseline/architecture.json")
-    config = read("configs/baseline.json")
+    env = read(results / "environment.json")
+    arch = read(results / "architecture.json")
+    config = read(results / "config.json")
+    baseline_date = datetime.fromisoformat(metrics["started_at_utc"])
+    baseline_date = baseline_date.astimezone(ZoneInfo("Europe/Moscow"))
     fonts()
     styles = getSampleStyleSheet()
     styles.add(
@@ -244,12 +250,15 @@ def build():
         "alpha=1, sigma=0. Сетка исходного учителя - 32 округлённых узла "
         "linspace(999,0,32) плюс -1; ученик берёт каждый второй узел. "
         "Внутренний x0 не клиппируется, иначе эта формула цели неверна. "
-        "Клиппинг и uint8 применяются только при сохранении изображений."
+        "Для PNG/FID конечный выход клиппируется и округляется в uint8. "
+        "Перед GAN-дискриминатором применяется конечный clamp [-1,1] "
+        "без uint8; внутренние переходы остаются без клиппинга."
     )
     p("Инициализация и заморозка", "SectionRu")
     p(
         f"Реально загруженный U-Net: {arch['parameter_count']:,} параметров; "
-        "RGB-вход/выход, каналы [128,256,256,256], по 2 ResNet-слоя на блок, "
+        "RGB-вход/выход, каналы [128,256,256,256]; ResNet-блоков: "
+        "по 2 на down-уровень, по 3 на up-уровень, 2 в middle. "
         "GroupNorm, time embedding и attention на 16×16 и в middle block. "
         "Ученик - независимый deepcopy учителя; значения и формы "
         "state_dict совпадают. Все параметры ученика обучаемы, все "
@@ -313,7 +322,7 @@ def build():
     )
     story.append(
         Image(
-            str(ROOT / "results/baseline/samples.png"),
+            str(results / "samples.png"),
             width=89 * mm,
             height=89 * mm,
         )
@@ -345,7 +354,10 @@ def build():
         "Adversarial Diffusion Distillation [5] объединяет диффузионного "
         "учителя и состязательный сигнал. Оригинальная схема использует "
         "собственную distillation loss и предобученные признаки "
-        "дискриминатора. Здесь заимствуется идея сочетания; наша схема "
+        "дискриминатора. Выход ученика зашумляется для построения цели "
+        "замороженным учителем; stop-gradient на этой цели сохраняет "
+        "учительский сигнал, GAN отвечает за реалистичность. Вес потерь "
+        "балансирует эти сигналы. Здесь заимствуется идея сочетания; схема "
         "PD + небольшой CNN не объявляется воспроизведением ADD."
     )
     p(
@@ -360,8 +372,11 @@ def build():
     )
     p(
         "Fake - конечный выход полного 4-шагового ученика из N(0,I). "
-        "На D-update fake отсоединяется; на student-update D заморожен, "
-        "но градиент идёт через D и все 4 шага к ученику. Учитель всегда "
+        "На D-update fake отсоединяется, D в train; на student-update "
+        "D в eval с frozen-параметрами и spectral-norm buffers. Градиент "
+        "идёт через D и 4 шага к ученику. Конечный clamp может обнулять "
+        "градиент насыщенных пикселей: нормы PD и GAN проверяются "
+        "раздельно. Учитель всегда "
         "без градиента. У lambda=0 не выполняются лишние D-updates."
     )
     table(
@@ -412,12 +427,14 @@ def build():
         "5 000 student-updates. PD-учитель - один frozen 8-шаговый EMA "
         "предыдущего уровня. Во всех GAN-ветвях данного seed одинаковая "
         "инициализация D. PD-пары, GAN-шум и D используют отдельные "
-        "RNG-потоки, чтобы GAN не менял контрольную последовательность."
+        "RNG-потоки. Индекс пары переходов выбирается равномерно один "
+        "раз на G-update и совпадает во всех microbatch и ветвях."
     )
     p(
         "План optimizer: AdamW; LR ученика 1e-5, D 1e-4; effective batch=64. "
-        "Целевой PD batch=32 с accumulation=2; GAN при OOM - microbatch=4 "
-        "и accumulation=16, с одинаковой нормировкой по effective batch. "
+        "Во всех ветвях microbatch=4, accumulation=16; общий режим "
+        "проверяется пилотом до основной серии. Он фиксирует число "
+        "обновлений spectral-norm buffers в GAN-ветвях. "
         "Сравниваются EMA (decay .999), raw weights сохраняются. Число "
         "updates одинаковое; GPU-время GAN будет больше и учитывается."
     )
@@ -438,9 +455,10 @@ def build():
             ],
             [
                 "Разнообразие",
-                "Фиксированные grids; planned improved "
-                "precision/recall (k=3) в Inception-пространстве и близкие "
-                "дубликаты. Один FID не гарантирует сохранения мод.",
+                "Фиксированные grids; improved precision/recall (k=3). "
+                "Validation: 2048 fake / 5000 real, евклидовы шары "
+                "до 3-го соседа, без self. Детали в docs/experiments.md. "
+                "Дополнительно близкие дубликаты.",
             ],
             [
                 "Устойчивость",
@@ -553,11 +571,14 @@ def build():
         canvas.setFont("Body", 8)
         canvas.setFillColor(colors.HexColor("#576574"))
         canvas.drawString(
-            18 * mm, 12 * mm, "Generative CV · Этап 1 · 03.11.2026"
+            18 * mm,
+            12 * mm,
+            f"Generative CV · Этап 1 · Baseline {baseline_date:%d.%m.%Y}",
         )
         canvas.drawRightString(192 * mm, 12 * mm, f"{document.page} / 6")
 
-    output = ROOT / "reports" / "stage1_report.pdf"
+    output = ROOT / output
+    output.parent.mkdir(parents=True, exist_ok=True)
     document = SimpleDocTemplate(
         str(output),
         pagesize=(210 * mm, 297 * mm),
@@ -573,4 +594,8 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--results", default="results/baseline")
+    parser.add_argument("--output", default="reports/stage1_report.pdf")
+    args = parser.parse_args()
+    build(args.results, args.output)

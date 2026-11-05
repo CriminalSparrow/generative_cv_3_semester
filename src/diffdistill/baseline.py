@@ -1,10 +1,8 @@
 """Teacher sampling, synchronized timing and visual evidence."""
 
 import copy
-import json
 import time
 from datetime import datetime, timezone
-from pathlib import Path
 
 import numpy as np
 import torch
@@ -17,6 +15,8 @@ from diffdistill.runtime import (
     device,
     environment,
     fixed_noise,
+    image_manifest,
+    reserve_output,
     save_json,
     sha256,
     synchronize,
@@ -24,20 +24,38 @@ from diffdistill.runtime import (
 
 
 def to_uint8(images):
+    if not torch.isfinite(images).all():
+        raise ValueError("Generator produced non-finite images.")
     return ((images.clamp(-1, 1) + 1) * 127.5).round().to(torch.uint8)
 
 
 def run(config):
+    for key in (
+        "num_samples",
+        "batch_size",
+        "timing_batch_size",
+        "timing_repeats",
+    ):
+        if type(config[key]) is not int or config[key] <= 0:
+            raise ValueError(f"{key} must be a positive integer.")
+    if config["dtype"] != "float32" or config["device"] != "mps":
+        raise ValueError("The generator protocol requires MPS float32.")
+    time_grid(config["teacher_steps"])
+    out = reserve_output(config["output"])
+    try:
+        _run(config, out)
+    except Exception as error:
+        save_json(
+            out / "run.json",
+            {"status": "failed", "error": f"{type(error).__name__}: {error}"},
+        )
+        raise
+    save_json(out / "run.json", {"status": "sampling_complete"})
+
+
+def _run(config, out):
     target = device(config["device"])
     torch.set_num_threads(4)
-    out = Path(config["output"])
-    out.mkdir(parents=True, exist_ok=True)
-    if (out / "config.json").exists():
-        previous = json.loads((out / "config.json").read_text())
-        if previous != config:
-            raise ValueError("Config changed: use a new --output directory.")
-    if config["dtype"] != "float32":
-        raise ValueError("This baseline protocol requires float32.")
     save_json(out / "config.json", config)
     save_json(out / "environment.json", environment())
     model, scheduler = load_teacher(config, target)
@@ -143,6 +161,7 @@ def run(config):
         "timing_excludes": "warmup, CPU noise, transfers, PNG I/O, FID",
         "batch_durations_seconds": durations,
         "config": copy.deepcopy(config),
+        "generated_images": image_manifest(images_dir, count),
     }
     save_json(out / "metrics.json", metrics)
     print(metrics, flush=True)

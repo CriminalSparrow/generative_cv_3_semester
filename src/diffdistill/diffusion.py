@@ -9,7 +9,7 @@ import torch
 
 def time_grid(steps=32):
     """Nested grid with an explicit clean endpoint (-1)."""
-    if steps < 2 or steps > 1000:
+    if type(steps) is not int or steps < 2 or steps > 1000:
         raise ValueError("Use 2..1000 steps.")
     return [*torch.linspace(999, 0, steps).round().int().tolist(), -1]
 
