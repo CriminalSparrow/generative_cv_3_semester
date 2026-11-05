@@ -1,8 +1,9 @@
 # Дистилляция диффузионных моделей: этап 1
 
-Локальный учебный проект: **Progressive Distillation**, CIFAR-10 32×32,
+Учебный проект: **Progressive Distillation**, CIFAR-10 32×32,
 замороженный `google/ddpm-cifar10-32`.
-GitHub remote не настроен. Обучение учеников относится к этапу 2 и здесь
+Репозиторий: [generative_cv_3_semester](https://github.com/CriminalSparrow/generative_cv_3_semester).
+Обучение учеников относится к этапу 2 и здесь
 не выдаётся за выполненный эксперимент.
 
 Фактический baseline на Apple M3 Pro: **FID 32.175** (2048 generated /
@@ -20,7 +21,7 @@ GitHub remote не настроен. Обучение учеников отно�
   [план и протокол экспериментов](docs/experiments.md),
   [источники и лицензии](docs/data_and_licenses.md).
 - Личный конспект: `private/defense/guide.md`. Весь каталог `private/`
-  исключён из Git, в будущую публичную сдачу не попадёт.
+  исключён из Git и доступен только локально.
 
 ## Запуск с нуля
 
