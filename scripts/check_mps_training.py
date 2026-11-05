@@ -1,5 +1,6 @@
-"""Check real PD/GAN backward on MPS without any optimizer updates."""
+"""Check real PD/GAN backward on the selected device without updates."""
 
+import argparse
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -44,10 +45,26 @@ def gradient_norm(loss, parameters):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--device", help="auto (CUDA > MPS > CPU), cuda[:index], mps or cpu"
+    )
+    parser.add_argument(
+        "--output", type=Path, help="New JSON file; defaults to a dated file"
+    )
+    args = parser.parse_args()
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    output = args.output or ROOT / f"results/readiness-{timestamp}.json"
+    if output.exists():
+        raise FileExistsError(
+            f"Refusing to overwrite previous result: {output}"
+        )
     torch.set_num_threads(4)
     torch.manual_seed(17)
     config = json.loads((ROOT / "configs/baseline.json").read_text())
-    target = device("mps")
+    requested_device = args.device or config.get("device", "auto")
+    target = device(requested_device)
+    print(f"Backward check device: {target}", flush=True)
     teacher, scheduler = load_teacher(config, target)
     student = initialize_student(teacher)
     discriminator = Discriminator().to(target)
@@ -85,7 +102,8 @@ def main():
     d_norm = gradient_norm(d_loss, discriminator.parameters())
     synchronize(target)
     result = {
-        "device": "mps",
+        "device": str(target),
+        "device_requested": requested_device,
         "batch": 2,
         "student_nfe_gan": 4,
         "optimizer_updates": 0,
@@ -105,7 +123,8 @@ def main():
     }
     if not teacher_has_no_grad or not buffers_frozen:
         raise ValueError("Frozen teacher/discriminator state was modified.")
-    save_json(ROOT / "results/mps-readiness.json", result)
+    save_json(output, result)
+    print(f"Saved backward check: {output}", flush=True)
     print(result)
 
 

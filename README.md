@@ -1,7 +1,7 @@
 # Дистилляция диффузионных моделей: этап 1
 
 Локальный учебный проект: **Progressive Distillation**, CIFAR-10 32×32,
-замороженный `google/ddpm-cifar10-32`, вычисления генератора на Apple MPS.
+замороженный `google/ddpm-cifar10-32`.
 GitHub remote не настроен. Обучение учеников относится к этапу 2 и здесь
 не выдаётся за выполненный эксперимент.
 
@@ -24,8 +24,9 @@ GitHub remote не настроен. Обучение учеников отно�
 
 ## Запуск с нуля
 
-Требуется Apple Silicon Mac и Python 3.11+. Все команды выполняются из
-корня репозитория. По умолчанию нет автоматического CPU fallback для MPS.
+Требуется Python 3.11+. Все команды выполняются из корня репозитория.
+Устройство выбирается автоматически: **CUDA GPU → MPS → CPU**.
+Этот порядок используется и для генерации, и для извлечения признаков FID.
 Модель и данные скачиваются из публичных источников, HF-токен не нужен.
 
 ```bash
@@ -34,8 +35,7 @@ uv pip install --python .venv/bin/python -r requirements-lock.txt
 uv pip install --python .venv/bin/python --no-deps -e .
 .venv/bin/python -m diffdistill.cli prepare
 .venv/bin/python -m diffdistill.cli baseline --output results/reproduction
-.venv/bin/python -m diffdistill.cli fid \
-  --output results/reproduction --metric-device mps
+.venv/bin/python -m diffdistill.cli fid --output results/reproduction
 .venv/bin/python scripts/build_report.py \
   --results results/reproduction --output reports/reproduced_report.pdf
 ```
@@ -44,6 +44,10 @@ uv pip install --python .venv/bin/python --no-deps -e .
 Это сохраняет исходный `results/baseline/` и исключает смешивание старых
 метрик с частично перезаписанными изображениями. Для следующего повтора
 выберите другое имя вместо `results/reproduction`.
+
+Для ручного выбора используйте `--device cuda:0`, `--device mps` или
+`--device cpu`. Параметр `--metric-device` отдельно задаёт устройство FID.
+В результатах записывается фактически использованное устройство.
 
 Для первого smoke-прогона (не использовать его FID как итоговую оценку):
 

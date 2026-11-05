@@ -16,20 +16,44 @@ os.environ.setdefault("HF_HOME", str(ROOT / ".cache" / "huggingface"))
 os.environ.setdefault("TORCH_HOME", str(ROOT / ".cache" / "torch"))
 
 
-def device(name="mps"):
-    """Fail clearly instead of silently changing the requested device."""
-    if name == "mps" and not torch.backends.mps.is_available():
-        raise RuntimeError("MPS unavailable. Run on an Apple Silicon Mac.")
-    if name == "mps" and os.getenv("PYTORCH_ENABLE_MPS_FALLBACK") == "1":
-        raise RuntimeError("Disable MPS fallback for this experiment.")
-    return torch.device(name)
+def device(name="auto"):
+    """Select CUDA, then MPS, then CPU; honor explicit device requests."""
+    if name is None or name == "auto":
+        if torch.cuda.is_available():
+            name = "cuda:0"
+        elif torch.backends.mps.is_available():
+            name = "mps"
+        else:
+            name = "cpu"
+    try:
+        target = torch.device(name)
+    except (TypeError, RuntimeError) as error:
+        raise ValueError(f"Invalid device: {name}") from error
+    if target.type == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError("The requested CUDA device is unavailable.")
+        index = 0 if target.index is None else target.index
+        if index >= torch.cuda.device_count():
+            raise ValueError(f"CUDA device index {index} is unavailable.")
+        return torch.device("cuda", index)
+    if target.type == "mps":
+        if not torch.backends.mps.is_available():
+            raise RuntimeError("The requested MPS device is unavailable.")
+        if target.index not in (None, 0):
+            raise ValueError("MPS only supports device index 0.")
+        return torch.device("mps")
+    if target.type == "cpu":
+        if target.index not in (None, 0):
+            raise ValueError("Use cpu without a device index.")
+        return torch.device("cpu")
+    raise ValueError("Supported devices: auto, cuda[:index], mps, cpu.")
 
 
 def synchronize(target):
     if target.type == "mps":
         torch.mps.synchronize()
     elif target.type == "cuda":
-        torch.cuda.synchronize()
+        torch.cuda.synchronize(target)
 
 
 def sha256(path):
@@ -126,16 +150,21 @@ def fixed_noise(count, seed, path):
     return noise
 
 
-def environment():
+def environment(target=None):
     import diffusers
     import torchvision
 
-    try:
-        chip = subprocess.check_output(
-            ["sysctl", "-n", "machdep.cpu.brand_string"], text=True
-        ).strip()
-    except (OSError, subprocess.CalledProcessError):
-        chip = "unknown"
+    target = device() if target is None else torch.device(target)
+    chip = platform.processor() or platform.machine()
+    if platform.system() == "Darwin":
+        try:
+            chip = subprocess.check_output(
+                ["sysctl", "-n", "machdep.cpu.brand_string"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+        except (OSError, subprocess.CalledProcessError):
+            pass
     return {
         "python": platform.python_version(),
         "platform": platform.platform(),
@@ -143,6 +172,8 @@ def environment():
         "torch": torch.__version__,
         "torchvision": torchvision.__version__,
         "diffusers": diffusers.__version__,
+        "device": str(target),
+        "cuda_available": torch.cuda.is_available(),
         "mps_available": torch.backends.mps.is_available(),
         "mps_fallback": os.getenv("PYTORCH_ENABLE_MPS_FALLBACK", "disabled"),
         "threads": torch.get_num_threads(),

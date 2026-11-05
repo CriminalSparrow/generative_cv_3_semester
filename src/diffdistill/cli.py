@@ -13,11 +13,14 @@ def main():
     parser.add_argument("--batch-size", type=int)
     parser.add_argument("--output")
     parser.add_argument(
-        "--metric-device", default="cpu", choices=["cpu", "mps"]
+        "--device", help="auto (CUDA > MPS > CPU), cuda[:index], mps or cpu"
+    )
+    parser.add_argument(
+        "--metric-device", help="Override --device for FID feature extraction"
     )
     args = parser.parse_args()
     config = json.loads(Path(args.config).read_text())
-    for key in ("num_samples", "batch_size", "output"):
+    for key in ("num_samples", "batch_size", "output", "device"):
         value = getattr(args, key)
         if value is not None:
             config[key] = value
@@ -34,7 +37,8 @@ def main():
     else:
         from diffdistill.metrics import evaluate
 
-        evaluate(config["output"], "data/cifar10-test", args.metric_device)
+        metric_device = args.metric_device or config.get("device", "auto")
+        evaluate(config["output"], "data/cifar10-test", metric_device)
 
 
 if __name__ == "__main__":

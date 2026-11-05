@@ -50,7 +50,7 @@ def feature_protocol(target, weights, batch_size):
     }
 
 
-def features(folder, target, batch_size=64, *, weights_path=None):
+def features(folder, target="auto", batch_size=64, *, weights_path=None):
     folder = Path(folder)
     target = device(target)
     if batch_size < 1:
@@ -147,7 +147,7 @@ def frechet_distance(first, second):
     return float(max(value, 0))
 
 
-def evaluate(output, reference, target="cpu"):
+def evaluate(output, reference, target="auto"):
     torch.set_num_threads(4)
     output = Path(output)
     path = output / "metrics.json"
@@ -174,6 +174,7 @@ def evaluate(output, reference, target="cpu"):
     ):
         raise ValueError("FID reference does not match pinned CIFAR-10 test.")
     target = str(device(target))
+    print(f"FID feature device: {target}", flush=True)
     weights = inception_weights()
     generated = features(output / "images", target, weights_path=weights)
     real = features(reference, target, weights_path=weights)

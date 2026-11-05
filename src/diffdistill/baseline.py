@@ -38,8 +38,8 @@ def run(config):
     ):
         if type(config[key]) is not int or config[key] <= 0:
             raise ValueError(f"{key} must be a positive integer.")
-    if config["dtype"] != "float32" or config["device"] != "mps":
-        raise ValueError("The generator protocol requires MPS float32.")
+    if config["dtype"] != "float32":
+        raise ValueError("The generator protocol requires float32.")
     time_grid(config["teacher_steps"])
     out = reserve_output(config["output"])
     try:
@@ -54,10 +54,11 @@ def run(config):
 
 
 def _run(config, out):
-    target = device(config["device"])
+    target = device(config.get("device", "auto"))
     torch.set_num_threads(4)
     save_json(out / "config.json", config)
-    save_json(out / "environment.json", environment())
+    save_json(out / "environment.json", environment(target))
+    print(f"Generation device: {target}", flush=True)
     model, scheduler = load_teacher(config, target)
     alphas = scheduler.alphas_cumprod.to(target)
     grid = time_grid(config["teacher_steps"])
@@ -147,6 +148,8 @@ def _run(config, out):
         "completed_at_utc": datetime.now(timezone.utc).isoformat(),
         "num_samples": count,
         "seed": config["seed"],
+        "device": str(target),
+        "device_requested": config.get("device", "auto"),
         "noise_sha256": sha256(out / "noise.pt"),
         "sampler": "DDIM eta=0, unclipped internal x0",
         "timesteps": grid,
