@@ -1,0 +1,54 @@
+{
+  "device": "mps",
+  "models": {
+    "pd-1000": {
+      "nfe_per_image": 4,
+      "fid": 26.228127904958583,
+      "precision": 0.616599977016449,
+      "recall": 0.5534999966621399,
+      "nn_distance_fake": 13.486183166503906,
+      "nn_distance_real": 12.543343544006348,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 14.463656895665917,
+      "timing_median_ms_per_image": 14.356950498040533,
+      "timing_images_per_second": 69.6526745102647,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "runs/mps-pd3000-seed17/checkpoint-1000.pt",
+        "checkpoint_sha256": "ffa637c39e545a03a7c702a6043054677fd2be44aace36d824e8303edeb5d93a",
+        "global_step": 1000,
+        "gan_weight": 0.0,
+        "seed": 17,
+        "init_sha256": "052be015e7d960ca373f2aab0c8bb4de0fd1d618bba936139874bf79bc0962d1"
+      }
+    },
+    "pd-3000": {
+      "nfe_per_image": 4,
+      "fid": 25.981038138796777,
+      "precision": 0.6187999844551086,
+      "recall": 0.5552999973297119,
+      "nn_distance_fake": 13.495454788208008,
+      "nn_distance_real": 12.543343544006348,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 15.368765015609096,
+      "timing_median_ms_per_image": 16.0582669377618,
+      "timing_images_per_second": 62.273220633071624,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "runs/mps-pd3000-seed17/train/checkpoint.pt",
+        "checkpoint_sha256": "32407c8a0dfdcdfee348573b8600827ae14c4eb938e0d0072f97316303a34b4d",
+        "global_step": 3000,
+        "gan_weight": 0.0,
+        "seed": 17,
+        "init_sha256": "052be015e7d960ca373f2aab0c8bb4de0fd1d618bba936139874bf79bc0962d1"
+      }
+    }
+  },
+  "provenance": {
+    "noise_sha256": "a602007baf21a897b18ccf0543c8523f423718267668d749cdf5d7b6cb4d521f",
+    "baseline_noise_prefix_matches": false,
+    "test_pixels_sha256": "f9b1e2130bab680db56eb06d886f7f1ad0f1183907ceff4659d1735c890f5b04"
+  }
+}

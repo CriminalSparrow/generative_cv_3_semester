@@ -19,7 +19,8 @@
 | [fid_check.json](fid_check.json) | Независимое численное сравнение FID для 25 конфигураций на RTX |
 | [statistics.json](statistics.json) | Средние, выборочное стандартное отклонение и разности GAN минус PD |
 | [figures](figures) | Графики и увеличенные примеры из сохранённых сеток |
-| [duration](duration) | Дополнительная проверка длительности без GAN на одном seed |
+| [duration](duration) | Отдельная проверка длительности без GAN на Mac |
+| [extended](extended) | Продолжение исходных запусков на RTX с 1 000 до 3 000 обновлений |
 | [versions.json](versions.json) | Версии пакетов на GPU |
 
 ## Чем серия отличается от плана
