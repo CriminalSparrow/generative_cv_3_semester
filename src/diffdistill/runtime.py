@@ -140,10 +140,15 @@ def reserve_output(folder):
     return folder
 
 
+def seeded_noise(count, seed):
+    """CPU noise so the same seed reproduces the same tensor on any device."""
+    generator = torch.Generator(device="cpu").manual_seed(seed)
+    return torch.randn(count, 3, 32, 32, generator=generator)
+
+
 def fixed_noise(count, seed, path):
     """Generate on CPU so the saved noise is portable across devices."""
-    generator = torch.Generator(device="cpu").manual_seed(seed)
-    noise = torch.randn(count, 3, 32, 32, generator=generator)
+    noise = seeded_noise(count, seed)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(noise, path)
