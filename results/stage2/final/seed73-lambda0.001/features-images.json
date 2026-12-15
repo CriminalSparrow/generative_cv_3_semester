@@ -1,0 +1,20 @@
+{
+  "images": {
+    "images_sha256": "1abd68376fe1b8f570221c870893fbd7c2fd37d765d3a5c087d4edcaecc361a7",
+    "count": 10000,
+    "pixels_sha256": "78865404c90239216392008ef871e7ffe38e4ec28016dedd278ea07e809c01d5"
+  },
+  "protocol": {
+    "schema": 2,
+    "extractor": "inception-v3-compat",
+    "features": 2048,
+    "weights_sha256": "6726825d0af5f729cebd5821db510b11b1cfad8faad88a03f1befd49fb9129b2",
+    "torch_fidelity_version": "0.3.0",
+    "torch_version": "2.7.0a0+7c8ec84dab.nv25.03",
+    "device": "cuda:0",
+    "dtype": "float32",
+    "batch_size": 64,
+    "preprocessing": "RGB uint8; torch-fidelity internal TF1 resize"
+  },
+  "features_sha256": "8d6fd69daacb98a896e2aa60a072b0d1087a2539827b0b2cd1fa37b3e88af7bc"
+}

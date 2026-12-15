@@ -1,0 +1,4 @@
+{"fid": 51.774187, "precision": 0.562988, "recall": 0.5162, "nn_distance_fake": 14.077366, "nn_distance_real": 13.2061, "near_duplicate_fraction": 0.0, "generated": 2048, "reference": 5000, "knn_k": 3, "seconds": 30.751633, "step": 0}
+{"fid": 35.843015, "precision": 0.620605, "recall": 0.5932, "nn_distance_fake": 14.058785, "nn_distance_real": 13.2061, "near_duplicate_fraction": 0.0, "generated": 2048, "reference": 5000, "knn_k": 3, "seconds": 32.128782, "step": 500}
+{"fid": 36.011431, "precision": 0.612793, "recall": 0.5938, "nn_distance_fake": 14.073262, "nn_distance_real": 13.2061, "near_duplicate_fraction": 0.0, "generated": 2048, "reference": 5000, "knn_k": 3, "seconds": 32.038859, "step": 1000}
+{"fid": 35.702656, "precision": 0.625977, "recall": 0.5926, "nn_distance_fake": 14.056171, "nn_distance_real": 13.2061, "near_duplicate_fraction": 0.0, "generated": 2048, "reference": 5000, "knn_k": 3, "seconds": 28.287253, "step": 1500}

@@ -1,0 +1,25 @@
+{
+  "device": "cpu",
+  "indices": [
+    13
+  ],
+  "teacher_grid": [
+    999,
+    870,
+    741,
+    612,
+    483,
+    354,
+    226,
+    97,
+    -1
+  ],
+  "columns": [
+    "shared x226",
+    "teacher x97",
+    "teacher x0",
+    "student x0"
+  ],
+  "noise_sha256": "a602007baf21a897b18ccf0543c8523f423718267668d749cdf5d7b6cb4d521f",
+  "checkpoint_sha256": "052be015e7d960ca373f2aab0c8bb4de0fd1d618bba936139874bf79bc0962d1"
+}

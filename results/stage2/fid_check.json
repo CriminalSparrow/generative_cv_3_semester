@@ -1,0 +1,127 @@
+{
+  "teacher-32": {
+    "reported": 21.90247005909319,
+    "recomputed": 21.90247005909208,
+    "absolute_error": 1.1084466677857563e-12
+  },
+  "teacher-4": {
+    "reported": 118.59853554468225,
+    "recomputed": 118.5985355446818,
+    "absolute_error": 4.547473508864641e-13
+  },
+  "seed17-C": {
+    "reported": 26.45426947374944,
+    "recomputed": 26.45426947375597,
+    "absolute_error": 6.529887741635321e-12
+  },
+  "seed17-lambda0": {
+    "reported": 26.219375964361348,
+    "recomputed": 26.219375964364133,
+    "absolute_error": 2.7853275241795927e-12
+  },
+  "seed17-lambda0.001": {
+    "reported": 21.121088269082364,
+    "recomputed": 21.121088269081667,
+    "absolute_error": 6.963318810448982e-13
+  },
+  "seed17-lambda0.01": {
+    "reported": 19.428741420842602,
+    "recomputed": 19.42874142084969,
+    "absolute_error": 7.087663789206999e-12
+  },
+  "seed17-lambda0.1": {
+    "reported": 23.304606743823975,
+    "recomputed": 23.304606743825047,
+    "absolute_error": 1.0729195309977513e-12
+  },
+  "seed42-C": {
+    "reported": 27.521269797159356,
+    "recomputed": 27.52126979715814,
+    "absolute_error": 1.2150280781497713e-12
+  },
+  "seed42-lambda0": {
+    "reported": 27.178250532813856,
+    "recomputed": 27.17825053281291,
+    "absolute_error": 9.450218385609332e-13
+  },
+  "seed42-lambda0.001": {
+    "reported": 20.23449815084967,
+    "recomputed": 20.234498150855416,
+    "absolute_error": 5.74473801862041e-12
+  },
+  "seed42-lambda0.01": {
+    "reported": 20.96066459675291,
+    "recomputed": 20.960664596755635,
+    "absolute_error": 2.7249313916399842e-12
+  },
+  "seed42-lambda0.1": {
+    "reported": 23.47612178204026,
+    "recomputed": 23.47612178204554,
+    "absolute_error": 5.279332526697544e-12
+  },
+  "seed73-C": {
+    "reported": 26.467692132005016,
+    "recomputed": 26.467692132002696,
+    "absolute_error": 2.319922032256727e-12
+  },
+  "seed73-lambda0": {
+    "reported": 27.237164909399546,
+    "recomputed": 27.23716490940336,
+    "absolute_error": 3.815614491031738e-12
+  },
+  "seed73-lambda0.001": {
+    "reported": 20.29109856242239,
+    "recomputed": 20.291098562431216,
+    "absolute_error": 8.824940778140444e-12
+  },
+  "seed73-lambda0.01": {
+    "reported": 19.498450707122522,
+    "recomputed": 19.4984507071203,
+    "absolute_error": 2.2239987629291136e-12
+  },
+  "seed73-lambda0.1": {
+    "reported": 26.461810253142477,
+    "recomputed": 26.461810253138935,
+    "absolute_error": 3.5420555377640994e-12
+  },
+  "teacher-16": {
+    "reported": 29.099832900457514,
+    "recomputed": 29.099832900454203,
+    "absolute_error": 3.311129148642067e-12
+  },
+  "teacher-8": {
+    "reported": 50.02172419343763,
+    "recomputed": 50.02172419344396,
+    "absolute_error": 6.330935775622493e-12
+  },
+  "seed17-PD-16": {
+    "reported": 21.790028844499865,
+    "recomputed": 21.790028844500455,
+    "absolute_error": 5.897504706808832e-13
+  },
+  "seed17-PD-8": {
+    "reported": 22.32103171896881,
+    "recomputed": 22.32103171897228,
+    "absolute_error": 3.467448550509289e-12
+  },
+  "seed42-PD-16": {
+    "reported": 22.00492861769125,
+    "recomputed": 22.00492861769311,
+    "absolute_error": 1.8616219676914625e-12
+  },
+  "seed42-PD-8": {
+    "reported": 23.447653691429153,
+    "recomputed": 23.447653691425273,
+    "absolute_error": 3.879563337250147e-12
+  },
+  "seed73-PD-16": {
+    "reported": 22.430579766611714,
+    "recomputed": 22.43057976661305,
+    "absolute_error": 1.3358203432289883e-12
+  },
+  "seed73-PD-8": {
+    "reported": 22.957839186009355,
+    "recomputed": 22.95783918599807,
+    "absolute_error": 1.1286971357549191e-11
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "device": "cuda:0",
+  "models": {
+    "teacher-16": {
+      "nfe_per_image": 16,
+      "fid": 29.099832900457514,
+      "precision": 0.605400025844574,
+      "recall": 0.5189999938011169,
+      "nn_distance_fake": 13.500844955444336,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 25.762853669375183,
+      "timing_median_ms_per_image": 19.804269773885608,
+      "timing_images_per_second": 50.49416168419521,
+      "identity": {
+        "kind": "teacher",
+        "weights": "frozen"
+      }
+    },
+    "teacher-8": {
+      "nfe_per_image": 8,
+      "fid": 50.02172419343763,
+      "precision": 0.5566999912261963,
+      "recall": 0.43560001254081726,
+      "nn_distance_fake": 13.387274742126465,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 10.083059089630842,
+      "timing_median_ms_per_image": 10.016807122156024,
+      "timing_images_per_second": 99.83221078382503,
+      "identity": {
+        "kind": "teacher",
+        "weights": "frozen"
+      }
+    }
+  },
+  "provenance": {
+    "noise_sha256": "a602007baf21a897b18ccf0543c8523f423718267668d749cdf5d7b6cb4d521f",
+    "test_pixels_sha256": "f9b1e2130bab680db56eb06d886f7f1ad0f1183907ceff4659d1735c890f5b04"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "device": "cuda:0",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-5.14.0-284.30.1.el9_2.x86_64-x86_64-with-glibc2.39",
+    "chip": "x86_64",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti",
+    "torch": "2.7.0a0+7c8ec84dab.nv25.03",
+    "torchvision": "0.22.0a0",
+    "diffusers": "0.33.1",
+    "device": "cuda:0",
+    "cuda_available": true,
+    "mps_available": false,
+    "mps_fallback": "disabled",
+    "threads": 4
+  },
+  "pd": {
+    "seconds_per_update": {
+      "median": 0.4245067983865738,
+      "mean": 0.4310089887844192,
+      "min": 0.42291902005672455,
+      "max": 0.47939932346343994
+    },
+    "pd_grad_norm_mean": 22.03196045052674,
+    "pd_grad_norm_max": 81.9209976196289,
+    "pd_loss_mean": 0.04171665492402907,
+    "gan_grad_norm_mean": null,
+    "gan_loss_mean": null,
+    "d_loss_mean": null,
+    "saturated_mean": null,
+    "peak_memory_bytes": 2752484352,
+    "updates_measured": 9
+  },
+  "gan": {
+    "seconds_per_update": {
+      "median": 1.4589248299598694,
+      "mean": 1.5013724002573225,
+      "min": 1.4270227625966072,
+      "max": 1.6107630357146263
+    },
+    "pd_grad_norm_mean": 34.999499436260926,
+    "pd_grad_norm_max": 200.79100036621094,
+    "pd_loss_mean": 0.08326987823885348,
+    "gan_grad_norm_mean": 1.6364361511336432,
+    "gan_loss_mean": -0.00943471429248651,
+    "d_loss_mean": 1.7684300873014662,
+    "saturated_mean": 0.004998101338161278,
+    "peak_memory_bytes": 4456190464,
+    "updates_measured": 9
+  },
+  "config": {
+    "method": "progressive_distillation_with_adversarial_continuation",
+    "model_id": "google/ddpm-cifar10-32",
+    "revision": "267b167dc01f0e4e61923ea244e8b988f84deb80",
+    "dataset_revision": "0b2714987fa478483af9968de7c934580d0bb9a2",
+    "device": "auto",
+    "dtype": "float32",
+    "teacher_steps": 32,
+    "student_steps": [
+      16,
+      8,
+      4
+    ],
+    "training_seeds": [
+      17,
+      42,
+      73
+    ],
+    "planned_training_seeds": [
+      17,
+      42,
+      73
+    ],
+    "updates_per_stage": 500,
+    "planned_updates_per_stage": 10000,
+    "continuation_updates": 400,
+    "planned_continuation_updates": 5000,
+    "warmup_updates": 50,
+    "effective_batch_size": 64,
+    "pd_microbatch": 32,
+    "gan_batch_size": 32,
+    "gan_microbatch": 16,
+    "student_lr": 1e-05,
+    "student_betas": [
+      0.9,
+      0.999
+    ],
+    "discriminator_lr": 0.0001,
+    "discriminator_betas": [
+      0.0,
+      0.99
+    ],
+    "weight_decay": 0.0,
+    "ema_decay": 0.99,
+    "planned_ema_decay": 0.999,
+    "grad_clip": 1.0,
+    "gan_weights": [
+      0.0,
+      0.001,
+      0.01,
+      0.1
+    ],
+    "evaluation_every_updates": 250,
+    "validation_generated_samples": 2048,
+    "validation_reference_samples": 5000,
+    "validation_seed": 20261105,
+    "validation_batch_size": 64,
+    "diversity_knn_k": 3,
+    "final_generated_samples": 10000,
+    "final_batch_size": 32,
+    "test_seed": 20261103,
+    "timing_batch_size": 32,
+    "timing_repeats": 3,
+    "pilot_updates": 12,
+    "pilot_warmup": 3,
+    "pilot_gan_weight": 0.01,
+    "pilot_divisor": 4,
+    "status": "Stage 2. See the measured runs for completed updates.",
+    "output": "results/stage2/pilot.json",
+    "seed": 17,
+    "resume": false
+  }
+}

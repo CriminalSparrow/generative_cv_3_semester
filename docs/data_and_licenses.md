@@ -47,3 +47,8 @@ PyTorch/torchvision - BSD-style; Diffusers и huggingface-hub - Apache-2.0.
 
 Код проекта - MIT (см. LICENSE). Сторонние веса, данные, статьи и
 сохранённая карточка модели сохраняют собственные условия использования.
+
+Для этапа 2 точные версии библиотек на GPU приведены в
+[описании окружения](../results/stage2/final/environment.json) и
+[списке пакетов](../results/stage2/versions.json). Исходный
+`requirements-lock.txt` описывает локальную среду первого этапа.

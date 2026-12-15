@@ -16,3 +16,17 @@ results/**/noise*.pt
 results/**/checkpoint*.pt
 tmp/
 .cache/
+
+# Local reproductions and model state
+runs/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.pt.tmp
+.env
+
+# Local setup and diagnostic logs
+results/*.log
+results/baseline/*.log
+!results/baseline/run.log

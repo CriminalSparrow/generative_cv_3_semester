@@ -1,0 +1,3 @@
+{"fid": 40.028065, "precision": 0.594727, "recall": 0.5818, "nn_distance_fake": 14.141032, "nn_distance_real": 13.2061, "near_duplicate_fraction": 0.0, "generated": 2048, "reference": 5000, "knn_k": 3, "seconds": 23.377239, "step": 0}
+{"fid": 32.808561, "precision": 0.625488, "recall": 0.6016, "nn_distance_fake": 14.059173, "nn_distance_real": 13.2061, "near_duplicate_fraction": 0.0, "generated": 2048, "reference": 5000, "knn_k": 3, "seconds": 22.992422, "step": 500}
+{"fid": 32.834319, "precision": 0.620605, "recall": 0.6102, "nn_distance_fake": 14.056788, "nn_distance_real": 13.2061, "near_duplicate_fraction": 0.0, "generated": 2048, "reference": 5000, "knn_k": 3, "seconds": 19.679337, "step": 1000}

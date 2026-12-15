@@ -8,8 +8,12 @@
 | diffusion.py | Nested DDIM grid and exact progressive target |
 | baseline.py | Teacher generation, synchronization, timings, visual grid |
 | metrics.py | Inception-2048 FID with content-verified feature cache |
-| cli.py | prepare / baseline / fid commands |
+| cli.py | Подготовка данных, baseline, пилот, обучение и оценка |
+| data.py | Индексы CIFAR и воспроизводимый порядок мини-батчей |
+| training.py | Обучение PD, ветвление, GAN, EMA и восстановление |
+| evaluation.py | Итоговые FID, скорость, примеры и контрольные суммы |
+| diversity.py | Precision, recall и расстояния до соседей |
 
-Полный training loop и EMA-resume относятся к этапу 2. Устройство генератора
+Устройство генератора
 и экстрактора FID выбирается автоматически: CUDA → MPS → CPU. CPU также
 используется для исходных шумов, файлов и float64 Frechet.

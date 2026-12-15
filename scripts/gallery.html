@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дистилляция на CIFAR-10 · Сравнение моделей</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f7fafb;color:#18344c;font:16px/1.4 system-ui,sans-serif;
+     max-width:1320px;margin:0 auto;padding:2.3vw 3vw}
+header,nav{display:flex;align-items:center;justify-content:space-between;
+           gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3vw,36px);margin:0;font-weight:730}
+p{color:#506577;max-width:95ch;margin:10px 0 20px}
+button,select{padding:8px 14px;border:1px solid #b6cdd2;background:white;
+  font:inherit;border-radius:7px;color:inherit;cursor:pointer}
+button:hover,select:hover,button:focus-visible{background:#d4efe9}
+nav{margin-bottom:12px;gap:8px}
+#current{color:#007469;font-weight:700;margin-right:auto}
+main{overflow:auto}
+table{border-spacing:0;width:100%;min-width:740px;
+      text-align:right;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #d4e2e8;padding:5px 9px}
+th{font-size:14px;color:#496678;font-weight:600}
+td:first-child,th:first-child{text-align:left;white-space:nowrap}
+td:first-child{font-weight:670}
+td:nth-child(n+2):nth-child(-n+9){padding:4px 3px;width:8%}
+th:nth-child(n+2):nth-child(-n+9){text-align:center}
+tr:hover,td.active,th.active{background:#dcf3ee}
+td:nth-child(10){color:#007469;font-weight:730}
+img{image-rendering:pixelated;display:block;width:100%}
+.tile{display:block;width:100%;aspect-ratio:1;border:0;padding:0;
+      background-size:800% 800%;border-radius:0;image-rendering:pixelated}
+.tile:focus-visible{outline:3px solid #007469}
+dialog{border:none;border-radius:14px;color:inherit;max-width:96vw;
+       padding:24px;box-shadow:0 18px 65px #102e4666}
+dialog::backdrop{background:#102e4699}
+h2{margin:0;font-size:23px}
+#zoom{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+figure{width:clamp(106px,11.8vw,205px);margin:0}
+figcaption{margin-top:9px;font-size:14px}
+</style>
+<header>
+<h1>Один шум, семь моделей</h1>
+<label>Seed обучения <select id="seed">
+<option>17</option><option>42</option><option>73</option>
+</select></label>
+</header>
+<p>В каждом столбце модели получают один и тот же шум.
+Нажмите на картинку, чтобы увеличить весь столбец.</p>
+<nav>
+<span id="current" aria-live="polite"></span>
+<button id="examples">Примеры из отчёта</button>
+<button id="back">← Назад</button>
+<button id="next">Далее →</button>
+</nav>
+<main><table id="grid"></table></main>
+<p>Показаны сохранённые примеры из первых 64 шумов.
+Метрики относятся к 10 000 генераций выбранного запуска.
+Время на изображение измерено в группе из 32 на RTX 2080 Ti.
+Для FID и времени лучше меньшие значения, для precision и recall — большие.</p>
+<dialog id="detail">
+<header><h2 id="focus"></h2><button id="close">Закрыть</button></header>
+<div id="zoom"></div>
+</dialog>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+const el=id=>document.getElementById(id);
+const {rows,data}=JSON.parse(el('payload').textContent);
+const chosen=[0,1,8,13,25,28,34,62];
+let page=-1;
+const num=(x,n)=>x.toFixed(n).replace('.',',');
+function tile(item,index,zoom=false){
+  const tile=document.createElement(zoom?'div':'button');
+  tile.setAttribute('aria-label',item.label+', шум '+index);
+  tile.className='tile';
+  tile.style.backgroundImage='url(data:image/png;base64,'+item.pixels+')';
+  tile.style.backgroundPosition=(index%8)*100/7+'% '+Math.floor(index/8)*100/7+'%';
+  if(!zoom) tile.onclick=()=>detail(index);
+  return tile
+}
+function detail(index){
+  el('focus').textContent='Шум № '+index+' · seed '+el('seed').value;
+  el('zoom').replaceChildren();
+  for(const key of rows[el('seed').value]){
+    const node=document.createElement('figure');
+    const text=document.createElement('figcaption');
+    text.textContent=data[key].label;
+    node.append(tile(data[key],index,true),text);
+    el('zoom').append(node);
+  }
+  el('detail').showModal();
+}
+function draw(){
+  const ids=page<0?chosen:Array.from({length:8},(_,i)=>page*8+i);
+  el('current').textContent=page<0?'Выбранные примеры':'Шумы '+ids[0]+'–'+ids[7]+' из 0–63';
+  const table=el('grid');
+  table.replaceChildren();
+  const head=table.insertRow();
+  for(const title of ['Модель',...ids.map(x=>'№ '+x),'FID ↓','Precision ↑','Recall ↑','мс ↓']){
+    const tag=document.createElement('th');tag.textContent=title;head.append(tag)
+  }
+  for(const key of rows[el('seed').value]){
+    const item=data[key],row=table.insertRow();
+    row.insertCell().textContent=item.label;
+    for(const id of ids)row.insertCell().append(tile(item,id));
+    for(const [name,n] of [['fid',2],['precision',3],['recall',3],['time',2]])
+      row.insertCell().textContent=num(item[name],n);
+  }
+}
+el('seed').onchange=draw;
+el('close').onclick=()=>el('detail').close();
+el('examples').onclick=()=>{page=-1;draw()};
+el('back').onclick=()=>{page=page<=0?7:page-1;draw()};
+el('next').onclick=()=>{page=(page+1)%8;draw()};
+document.addEventListener('keydown',e=>{
+  if(el('detail').open||e.target===el('seed'))return;
+  if(e.key==='ArrowLeft')el('back').click();
+  if(e.key==='ArrowRight')el('next').click();
+});
+draw();
+</script>
+</html>

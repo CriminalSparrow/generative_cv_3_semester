@@ -1,0 +1,187 @@
+{
+  "path": "results/stage2/seed42-progressive/checkpoint-common.pt",
+  "sha256": "abe3058d2ad850a5c5364cb7e309f56159f92ecb9f2337b85cbbce9288fb89d4",
+  "global_step": 1500,
+  "student_grid": [
+    999,
+    741,
+    483,
+    226,
+    -1
+  ],
+  "teacher_grid": [
+    999,
+    870,
+    741,
+    612,
+    483,
+    354,
+    226,
+    97,
+    -1
+  ],
+  "stages": {
+    "16": {
+      "updates": 1500,
+      "teacher_grid": [
+        999,
+        967,
+        935,
+        902,
+        870,
+        838,
+        806,
+        773,
+        741,
+        709,
+        677,
+        645,
+        612,
+        580,
+        548,
+        516,
+        483,
+        451,
+        419,
+        387,
+        354,
+        322,
+        290,
+        258,
+        226,
+        193,
+        161,
+        129,
+        97,
+        64,
+        32,
+        0,
+        -1
+      ],
+      "student_grid": [
+        999,
+        935,
+        870,
+        806,
+        741,
+        677,
+        612,
+        548,
+        483,
+        419,
+        354,
+        290,
+        226,
+        161,
+        97,
+        32,
+        -1
+      ],
+      "last_validation": {
+        "fid": 34.58014429173277,
+        "precision": 0.62255859375,
+        "recall": 0.5820000171661377,
+        "nn_distance_fake": 14.04182243347168,
+        "nn_distance_real": 13.206100463867188,
+        "near_duplicate_fraction": 0.0,
+        "generated": 2048,
+        "reference": 5000,
+        "knn_k": 3,
+        "seconds": 47.89902260899544,
+        "step": 1500
+      },
+      "seconds_per_update": {
+        "mean": 0.3710966626666667,
+        "total": 556.644994
+      }
+    },
+    "8": {
+      "updates": 1500,
+      "teacher_grid": [
+        999,
+        935,
+        870,
+        806,
+        741,
+        677,
+        612,
+        548,
+        483,
+        419,
+        354,
+        290,
+        226,
+        161,
+        97,
+        32,
+        -1
+      ],
+      "student_grid": [
+        999,
+        870,
+        741,
+        612,
+        483,
+        354,
+        226,
+        97,
+        -1
+      ],
+      "last_validation": {
+        "fid": 35.93505303862989,
+        "precision": 0.62548828125,
+        "recall": 0.5910000205039978,
+        "nn_distance_fake": 14.051886558532715,
+        "nn_distance_real": 13.206100463867188,
+        "near_duplicate_fraction": 0.0,
+        "generated": 2048,
+        "reference": 5000,
+        "knn_k": 3,
+        "seconds": 28.170985102653503,
+        "step": 1500
+      },
+      "seconds_per_update": {
+        "mean": 0.3722270886666667,
+        "total": 558.340633
+      }
+    },
+    "4": {
+      "updates": 1500,
+      "teacher_grid": [
+        999,
+        870,
+        741,
+        612,
+        483,
+        354,
+        226,
+        97,
+        -1
+      ],
+      "student_grid": [
+        999,
+        741,
+        483,
+        226,
+        -1
+      ],
+      "last_validation": {
+        "fid": 40.028173700862226,
+        "precision": 0.5947265625,
+        "recall": 0.5817999839782715,
+        "nn_distance_fake": 14.14100456237793,
+        "nn_distance_real": 13.206100463867188,
+        "near_duplicate_fraction": 0.0,
+        "generated": 2048,
+        "reference": 5000,
+        "knn_k": 3,
+        "seconds": 23.167838715016842,
+        "step": 1500
+      },
+      "seconds_per_update": {
+        "mean": 0.37360600800000004,
+        "total": 560.4090120000001
+      }
+    }
+  }
+}
