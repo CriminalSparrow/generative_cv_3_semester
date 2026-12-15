@@ -1,0 +1,6 @@
+{
+  "start_step": 1000,
+  "source_sha256": "aa7e06557e183a8f8c80555e76a619d97aa1e1701b3e8fc70aeeb1321592dada",
+  "init_sha256": "052be015e7d960ca373f2aab0c8bb4de0fd1d618bba936139874bf79bc0962d1",
+  "source": "seed17-lambda0.001"
+}
