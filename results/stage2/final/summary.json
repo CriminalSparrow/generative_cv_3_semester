@@ -1,0 +1,371 @@
+{
+  "provenance": {
+    "noise_sha256": "a602007baf21a897b18ccf0543c8523f423718267668d749cdf5d7b6cb4d521f",
+    "test_pixels_sha256": "f9b1e2130bab680db56eb06d886f7f1ad0f1183907ceff4659d1735c890f5b04"
+  },
+  "device": "cuda:0",
+  "models": {
+    "teacher-32": {
+      "nfe_per_image": 32,
+      "fid": 21.90247005909319,
+      "precision": 0.6226999759674072,
+      "recall": 0.5702000260353088,
+      "nn_distance_fake": 13.466584205627441,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 40.003498600423335,
+      "timing_median_ms_per_image": 40.38158804178238,
+      "timing_images_per_second": 24.76376112215575,
+      "identity": {
+        "kind": "teacher",
+        "weights": "frozen"
+      }
+    },
+    "teacher-4": {
+      "nfe_per_image": 4,
+      "fid": 118.59853554468225,
+      "precision": 0.44780001044273376,
+      "recall": 0.22939999401569366,
+      "nn_distance_fake": 12.086860656738281,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 4.974761035293341,
+      "timing_median_ms_per_image": 4.964709980413318,
+      "timing_images_per_second": 201.42163468665473,
+      "identity": {
+        "kind": "teacher",
+        "weights": "frozen"
+      }
+    },
+    "seed17-C": {
+      "nfe_per_image": 4,
+      "fid": 26.45426947374944,
+      "precision": 0.6121000051498413,
+      "recall": 0.5516999959945679,
+      "nn_distance_fake": 13.4940824508667,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 5.049788191914558,
+      "timing_median_ms_per_image": 4.897116916254163,
+      "timing_images_per_second": 204.20178180367125,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed17-progressive/checkpoint-common.pt",
+        "checkpoint_sha256": "052be015e7d960ca373f2aab0c8bb4de0fd1d618bba936139874bf79bc0962d1",
+        "global_step": 1500,
+        "gan_weight": 0.0,
+        "seed": 17,
+        "init_sha256": null
+      }
+    },
+    "seed17-lambda0": {
+      "nfe_per_image": 4,
+      "fid": 26.219375964361348,
+      "precision": 0.6182000041007996,
+      "recall": 0.5569999814033508,
+      "nn_distance_fake": 13.48132610321045,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 4.988174252212048,
+      "timing_median_ms_per_image": 4.948303569108248,
+      "timing_images_per_second": 202.0894607685142,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed17-lambda0/checkpoint.pt",
+        "checkpoint_sha256": "974d554e94b348fd6949df57e69d030d5d73ceb1a71b78cbb69076cf9c5d39f3",
+        "global_step": 1000,
+        "gan_weight": 0.0,
+        "seed": 17,
+        "init_sha256": "052be015e7d960ca373f2aab0c8bb4de0fd1d618bba936139874bf79bc0962d1"
+      }
+    },
+    "seed17-lambda0.001": {
+      "nfe_per_image": 4,
+      "fid": 21.121088269082364,
+      "precision": 0.6180999875068665,
+      "recall": 0.5713000297546387,
+      "nn_distance_fake": 13.447579383850098,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 4.95795384272933,
+      "timing_median_ms_per_image": 4.994407761842012,
+      "timing_images_per_second": 200.22393999147258,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed17-lambda0.001/checkpoint.pt",
+        "checkpoint_sha256": "aa7e06557e183a8f8c80555e76a619d97aa1e1701b3e8fc70aeeb1321592dada",
+        "global_step": 1000,
+        "gan_weight": 0.001,
+        "seed": 17,
+        "init_sha256": "052be015e7d960ca373f2aab0c8bb4de0fd1d618bba936139874bf79bc0962d1"
+      }
+    },
+    "seed17-lambda0.01": {
+      "nfe_per_image": 4,
+      "fid": 19.428741420842602,
+      "precision": 0.6236000061035156,
+      "recall": 0.550599992275238,
+      "nn_distance_fake": 13.201162338256836,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 4.950279798358679,
+      "timing_median_ms_per_image": 4.8640877939760685,
+      "timing_images_per_second": 205.58839444437052,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed17-lambda0.01/checkpoint.pt",
+        "checkpoint_sha256": "6b48ca9ad7a2961c76063e0c47e35470f23a9f9a5a83e40d62bfc0705bf95a2d",
+        "global_step": 1000,
+        "gan_weight": 0.01,
+        "seed": 17,
+        "init_sha256": "052be015e7d960ca373f2aab0c8bb4de0fd1d618bba936139874bf79bc0962d1"
+      }
+    },
+    "seed17-lambda0.1": {
+      "nfe_per_image": 4,
+      "fid": 23.304606743823975,
+      "precision": 0.6195999979972839,
+      "recall": 0.4916999936103821,
+      "nn_distance_fake": 13.071637153625488,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 5.07332841604948,
+      "timing_median_ms_per_image": 4.932258976623416,
+      "timing_images_per_second": 202.74685590102405,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed17-lambda0.1/checkpoint.pt",
+        "checkpoint_sha256": "2078e6049739d6bb83ce6d855838c80555b28c8d99df5a432b93ef4a231d9fff",
+        "global_step": 1000,
+        "gan_weight": 0.1,
+        "seed": 17,
+        "init_sha256": "052be015e7d960ca373f2aab0c8bb4de0fd1d618bba936139874bf79bc0962d1"
+      }
+    },
+    "seed42-C": {
+      "nfe_per_image": 4,
+      "fid": 27.521269797159356,
+      "precision": 0.6151000261306763,
+      "recall": 0.5461999773979187,
+      "nn_distance_fake": 13.501771926879883,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 5.0076375812292095,
+      "timing_median_ms_per_image": 4.953333409503102,
+      "timing_images_per_second": 201.8842499237934,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed42-progressive/checkpoint-common.pt",
+        "checkpoint_sha256": "abe3058d2ad850a5c5364cb7e309f56159f92ecb9f2337b85cbbce9288fb89d4",
+        "global_step": 1500,
+        "gan_weight": 0.0,
+        "seed": 42,
+        "init_sha256": null
+      }
+    },
+    "seed42-lambda0": {
+      "nfe_per_image": 4,
+      "fid": 27.178250532813856,
+      "precision": 0.6190999746322632,
+      "recall": 0.5479000210762024,
+      "nn_distance_fake": 13.475432395935059,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 5.444197896122932,
+      "timing_median_ms_per_image": 4.869399359449744,
+      "timing_images_per_second": 205.36413758287486,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed42-lambda0/checkpoint.pt",
+        "checkpoint_sha256": "5f9b79e5d55a010957a769472c17a097ca610046a6f40afdaaa9f3c625da80d9",
+        "global_step": 1000,
+        "gan_weight": 0.0,
+        "seed": 42,
+        "init_sha256": "abe3058d2ad850a5c5364cb7e309f56159f92ecb9f2337b85cbbce9288fb89d4"
+      }
+    },
+    "seed42-lambda0.001": {
+      "nfe_per_image": 4,
+      "fid": 20.23449815084967,
+      "precision": 0.6146000027656555,
+      "recall": 0.57669997215271,
+      "nn_distance_fake": 13.456809043884277,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 4.963693833351135,
+      "timing_median_ms_per_image": 4.842302296310663,
+      "timing_images_per_second": 206.51333576631455,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed42-lambda0.001/checkpoint.pt",
+        "checkpoint_sha256": "7b040671150a20d6f955811f09b31f621344809364c7f3836c03d01fae9d58be",
+        "global_step": 1000,
+        "gan_weight": 0.001,
+        "seed": 42,
+        "init_sha256": "abe3058d2ad850a5c5364cb7e309f56159f92ecb9f2337b85cbbce9288fb89d4"
+      }
+    },
+    "seed42-lambda0.01": {
+      "nfe_per_image": 4,
+      "fid": 20.96066459675291,
+      "precision": 0.6220999956130981,
+      "recall": 0.550000011920929,
+      "nn_distance_fake": 13.304476737976074,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 4.908423399925232,
+      "timing_median_ms_per_image": 4.940096288919449,
+      "timing_images_per_second": 202.42520418943712,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed42-lambda0.01/checkpoint.pt",
+        "checkpoint_sha256": "e8a7d427345d194c8141e7c568b15f8794b7454b74006e3a8d571f3f4200b089",
+        "global_step": 1000,
+        "gan_weight": 0.01,
+        "seed": 42,
+        "init_sha256": "abe3058d2ad850a5c5364cb7e309f56159f92ecb9f2337b85cbbce9288fb89d4"
+      }
+    },
+    "seed42-lambda0.1": {
+      "nfe_per_image": 4,
+      "fid": 23.47612178204026,
+      "precision": 0.6248999834060669,
+      "recall": 0.49619999527931213,
+      "nn_distance_fake": 13.09299373626709,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 4.911569801717997,
+      "timing_median_ms_per_image": 4.820340545848012,
+      "timing_images_per_second": 207.45422247424975,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed42-lambda0.1/checkpoint.pt",
+        "checkpoint_sha256": "46c4b1172ee0b69fd4b8edea6f76e973771aefcf119884ff9f4208690756826c",
+        "global_step": 1000,
+        "gan_weight": 0.1,
+        "seed": 42,
+        "init_sha256": "abe3058d2ad850a5c5364cb7e309f56159f92ecb9f2337b85cbbce9288fb89d4"
+      }
+    },
+    "seed73-C": {
+      "nfe_per_image": 4,
+      "fid": 26.467692132005016,
+      "precision": 0.6122000217437744,
+      "recall": 0.5468999743461609,
+      "nn_distance_fake": 13.511087417602539,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 5.031179166585207,
+      "timing_median_ms_per_image": 4.985176492482424,
+      "timing_images_per_second": 200.59470341882297,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed73-progressive/checkpoint-common.pt",
+        "checkpoint_sha256": "97a8f17bee5d1c5cae0e6fb08e1c95e6e7804d7c5eb941aea9aca07c64cd1dd5",
+        "global_step": 1500,
+        "gan_weight": 0.0,
+        "seed": 73,
+        "init_sha256": null
+      }
+    },
+    "seed73-lambda0": {
+      "nfe_per_image": 4,
+      "fid": 27.237164909399546,
+      "precision": 0.6202999949455261,
+      "recall": 0.5515000224113464,
+      "nn_distance_fake": 13.485547065734863,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 5.064643348753452,
+      "timing_median_ms_per_image": 4.8625043127685785,
+      "timing_images_per_second": 205.65534458737108,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed73-lambda0/checkpoint.pt",
+        "checkpoint_sha256": "c0d23395ee36eb85e3d4eec04c19c6e72f939c0505484547cb2b5467e6a18f73",
+        "global_step": 1000,
+        "gan_weight": 0.0,
+        "seed": 73,
+        "init_sha256": "97a8f17bee5d1c5cae0e6fb08e1c95e6e7804d7c5eb941aea9aca07c64cd1dd5"
+      }
+    },
+    "seed73-lambda0.001": {
+      "nfe_per_image": 4,
+      "fid": 20.29109856242239,
+      "precision": 0.6134999990463257,
+      "recall": 0.5705999732017517,
+      "nn_distance_fake": 13.453431129455566,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 4.9655183717608455,
+      "timing_median_ms_per_image": 4.821367096155882,
+      "timing_images_per_second": 207.41005197411928,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed73-lambda0.001/checkpoint.pt",
+        "checkpoint_sha256": "70d28b19d10ffec8df193d8b5057ff860449ef09bcc086f6bdde01cf03483834",
+        "global_step": 1000,
+        "gan_weight": 0.001,
+        "seed": 73,
+        "init_sha256": "97a8f17bee5d1c5cae0e6fb08e1c95e6e7804d7c5eb941aea9aca07c64cd1dd5"
+      }
+    },
+    "seed73-lambda0.01": {
+      "nfe_per_image": 4,
+      "fid": 19.498450707122522,
+      "precision": 0.6225000023841858,
+      "recall": 0.5489000082015991,
+      "nn_distance_fake": 13.222049713134766,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 5.054435934871435,
+      "timing_median_ms_per_image": 4.967526765540242,
+      "timing_images_per_second": 201.307420613615,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed73-lambda0.01/checkpoint.pt",
+        "checkpoint_sha256": "f6a8ef3dfb0e359b2f598cbf43a42697855b3a85e53c449dcb23f9af7eb4903e",
+        "global_step": 1000,
+        "gan_weight": 0.01,
+        "seed": 73,
+        "init_sha256": "97a8f17bee5d1c5cae0e6fb08e1c95e6e7804d7c5eb941aea9aca07c64cd1dd5"
+      }
+    },
+    "seed73-lambda0.1": {
+      "nfe_per_image": 4,
+      "fid": 26.461810253142477,
+      "precision": 0.6291999816894531,
+      "recall": 0.4812000095844269,
+      "nn_distance_fake": 13.06275749206543,
+      "nn_distance_real": 12.543342590332031,
+      "near_duplicate_fraction_fake": 0.0,
+      "sampling_ms_per_image": 5.539947117120027,
+      "timing_median_ms_per_image": 5.436817416921258,
+      "timing_images_per_second": 183.93113531597618,
+      "identity": {
+        "kind": "checkpoint",
+        "weights": "ema",
+        "checkpoint": "results/stage2/seed73-lambda0.1/checkpoint.pt",
+        "checkpoint_sha256": "0910ce6b63ba24876b114a3688268133741e70403217b258695f59695acd1f6f",
+        "global_step": 1000,
+        "gan_weight": 0.1,
+        "seed": 73,
+        "init_sha256": "97a8f17bee5d1c5cae0e6fb08e1c95e6e7804d7c5eb941aea9aca07c64cd1dd5"
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "updates": 1000,
+  "gan_weight": 0.001,
+  "init_sha256": "abe3058d2ad850a5c5364cb7e309f56159f92ecb9f2337b85cbbce9288fb89d4",
+  "checkpoint_sha256": "7b040671150a20d6f955811f09b31f621344809364c7f3836c03d01fae9d58be",
+  "last_validation": {
+    "fid": 32.834319054551756,
+    "precision": 0.62060546875,
+    "recall": 0.6101999878883362,
+    "nn_distance_fake": 14.056788444519043,
+    "nn_distance_real": 13.206100463867188,
+    "near_duplicate_fraction": 0.0,
+    "generated": 2048,
+    "reference": 5000,
+    "knn_k": 3,
+    "seconds": 19.67933651804924,
+    "step": 1000
+  },
+  "seconds_per_update": {
+    "mean": 1.0232111050000001,
+    "total": 1023.2111050000001
+  },
+  "peak_memory_bytes": 7809975296
+}

@@ -1,0 +1,84 @@
+{
+  "method": "progressive_distillation_with_adversarial_continuation",
+  "model_id": "google/ddpm-cifar10-32",
+  "revision": "267b167dc01f0e4e61923ea244e8b988f84deb80",
+  "dataset_revision": "0b2714987fa478483af9968de7c934580d0bb9a2",
+  "device": "auto",
+  "dtype": "float32",
+  "teacher_steps": 32,
+  "student_steps": [
+    16,
+    8,
+    4
+  ],
+  "training_seeds": [
+    17,
+    42,
+    73
+  ],
+  "planned_training_seeds": [
+    17,
+    42,
+    73
+  ],
+  "updates_per_stage": 1500,
+  "planned_updates_per_stage": 10000,
+  "continuation_updates": 1000,
+  "planned_continuation_updates": 5000,
+  "warmup_updates": 50,
+  "effective_batch_size": 64,
+  "pd_microbatch": 64,
+  "gan_batch_size": 32,
+  "gan_microbatch": 32,
+  "student_lr": 1e-05,
+  "student_betas": [
+    0.9,
+    0.999
+  ],
+  "discriminator_lr": 0.0001,
+  "discriminator_betas": [
+    0.0,
+    0.99
+  ],
+  "weight_decay": 0.0,
+  "ema_decay": 0.99,
+  "planned_ema_decay": 0.999,
+  "grad_clip": 1.0,
+  "gan_weights": [
+    0.0,
+    0.001,
+    0.01,
+    0.1
+  ],
+  "evaluation_every_updates": 500,
+  "validation_generated_samples": 2048,
+  "validation_reference_samples": 5000,
+  "validation_seed": 20261105,
+  "validation_batch_size": 64,
+  "diversity_knn_k": 3,
+  "final_generated_samples": 10000,
+  "final_batch_size": 32,
+  "test_seed": 20261103,
+  "timing_batch_size": 32,
+  "timing_repeats": 3,
+  "pilot_updates": 10,
+  "pilot_warmup": 3,
+  "pilot_gan_weight": 0.01,
+  "pilot_divisor": 4,
+  "status": "Stage 2. See the measured runs for completed updates.",
+  "output": "results/stage2/intermediate-73",
+  "models": [
+    {
+      "name": "seed73-PD-16",
+      "kind": "checkpoint",
+      "steps": 16,
+      "path": "results/stage2/seed73-progressive/stage-16/checkpoint.pt"
+    },
+    {
+      "name": "seed73-PD-8",
+      "kind": "checkpoint",
+      "steps": 8,
+      "path": "results/stage2/seed73-progressive/stage-8/checkpoint.pt"
+    }
+  ]
+}

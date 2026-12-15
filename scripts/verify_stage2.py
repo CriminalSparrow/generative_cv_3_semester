@@ -527,6 +527,80 @@ def verify_duration(folder, parent, primary):
     return out
 
 
+def verify_extended(root, folder):
+    """Audit resumed branches independently of the primary estimates."""
+    root, folder = Path(root), Path(folder)
+    base = read(root / "final/summary.json")
+    noise = base["provenance"]["noise_sha256"]
+    reference = {}
+    results = {}
+    for branch in sorted(folder.glob("seed*-lambda*")):
+        name = branch.name
+        source = root / name
+        prior = read(source / "final.json")
+        start = base["models"][name]
+        match(
+            read(branch / "source.json"),
+            source=name,
+            start_step=1000,
+            source_sha256=prior["checkpoint_sha256"],
+            init_sha256=prior["init_sha256"],
+        )
+        config = read(source / "config.json")
+        for key in ("output", "device"):
+            config.pop(key)
+        config.update(continuation_updates=3000, resume=True)
+        env = read(branch / "environment.json")
+        actual = check_run(branch, config, {"device": env["device"]})
+        final = read(branch / "final.json")
+        weight = config["gan_weight"]
+        match(final, init_sha256=prior["init_sha256"], gan_weight=weight)
+        pairs, _ = training(branch, final, actual, 4, weight=weight)
+        require(
+            pairs == reference.setdefault(config["seed"], pairs),
+            f"Extended PD transitions differ for {name}",
+        )
+        for file in ("log.jsonl", "validation.jsonl"):
+            prefix = read(source / file)
+            require(
+                read(branch / file)[: len(prefix)] == prefix,
+                f"Changed original {file} in {name}",
+            )
+        comparison = read(branch / "comparison.json")
+        match(comparison, name=name, start=start, noise_sha256=noise)
+        end = comparison["end"]
+        identity = dict(
+            start["identity"],
+            global_step=3000,
+            checkpoint=str(Path(actual["output"]) / "checkpoint.pt"),
+            checkpoint_sha256=digest(final["checkpoint_sha256"]),
+        )
+        test = branch / "test"
+        if (test / name).is_dir():
+            test = test / name
+        row = evaluate(
+            test,
+            config,
+            {"device": env["device"], "models": {name: end}},
+            dict(name=name, steps=4),
+            identity,
+            noise,
+        )
+        original = read(root / "final" / name / "metrics.json")
+        match(
+            row, inception_weights_sha256=original["inception_weights_sha256"]
+        )
+        for field in ("fid", "precision", "recall"):
+            close(
+                comparison["delta"][field],
+                row[field] - start[field],
+                f"{name} {field}",
+            )
+        results[name] = comparison
+    require(results, "No completed extensions")
+    return results
+
+
 def verify(root=ROOT / "results/stage2"):
     """Verify a portable public tree and return group statistics."""
     root = Path(root)
@@ -638,6 +712,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT / "results/stage2")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--extended", type=Path)
     parser.add_argument(
         "--local-files",
         action="store_true",
@@ -646,6 +721,10 @@ def main():
     args = parser.parse_args()
     try:
         report = verify(args.root)
+        extra = args.extended or args.root / "extended"
+        if args.extended or extra.is_dir():
+            count = len(verify_extended(args.root, extra))
+            print(f"Extended runs OK: {count}")
         if args.local_files:
             count = verify_local_files(args.root)
             print(f"SHA-256 OK for {count} private files")
