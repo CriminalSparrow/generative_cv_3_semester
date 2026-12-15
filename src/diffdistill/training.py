@@ -218,7 +218,9 @@ class Validator:
                 fake, device=self.target
             ),
             "nn_distance_real": self.reference_distance,
-            "near_duplicate_fraction": near_duplicate_fraction(images),
+            "near_duplicate_fraction": near_duplicate_fraction(
+                images.float() / 127.5 - 1
+            ),
             "generated": len(images),
             "reference": len(self.real),
             "knn_k": self.k,
@@ -393,8 +395,8 @@ def gan_update(state):
         real_logits = discriminator(real)
         fake_logits = discriminator(fake)
         loss = discriminator_loss(real_logits, fake_logits)
-        loss.backward()
         share = len(indices) / state.gan_batch
+        (loss * share).backward()
         d_total += float(loss.detach()) * share
         real_total += float(real_logits.detach().mean()) * share
         fake_total += float(fake_logits.detach().mean()) * share
@@ -573,6 +575,17 @@ def train_loop(state, validator, folder, updates, eval_every, extra):
     folder.mkdir(parents=True, exist_ok=True)
     log_path, val_path = folder / "log.jsonl", folder / "validation.jsonl"
     history = _read_history(val_path)
+    if state.config.get("resume"):
+        for path in (log_path, val_path):
+            if path.exists():
+                kept = [
+                    row
+                    for row in _read_history(path)
+                    if row["step"] <= state.step
+                ]
+                path.write_text("")
+                _write_log(path, kept)
+        history = _read_history(val_path)
 
     def evaluate():
         nonlocal history
@@ -592,9 +605,13 @@ def train_loop(state, validator, folder, updates, eval_every, extra):
         )
 
     def checkpoint():
-        save_checkpoint(
-            folder / "checkpoint.pt", state, history=history, extra=extra
-        )
+        current = folder / "checkpoint.pt"
+        save_checkpoint(current, state, history=history, extra=extra)
+        if state.step in state.config.get("keep_updates", []):
+            target = folder / f"checkpoint-{state.step}.pt"
+            temporary = target.with_suffix(".pt.tmp")
+            shutil.copyfile(current, temporary)
+            temporary.replace(target)
 
     started = time.perf_counter()
     if state.step % eval_every == 0 and not any(
@@ -688,9 +705,23 @@ def _setup(config, out):
     )
 
 
+def _training_output(config):
+    out = ROOT / config["output"]
+    if not config.get("resume"):
+        return reserve_output(out)
+    original = json.loads((out / "config.json").read_text())
+    ignore = {"resume", "device", "output"}
+    for key in (original.keys() | config.keys()) - ignore:
+        if original.get(key) != config.get(key):
+            raise ValueError(f"Cannot resume with changed {key}.")
+    if not list(out.glob("**/checkpoint.pt")):
+        raise ValueError("No checkpoint available for resume.")
+    return out
+
+
 def run_progressive(config):
     """Train 32->16->8->4 students; each EMA becomes the next teacher."""
-    out = reserve_output(config["output"])
+    out = _training_output(config)
     _guarded(config, out, _progressive)
 
 
@@ -749,12 +780,16 @@ def _progressive(config, out):
             "seconds_per_update": _seconds_per_update(folder / "log.jsonl"),
         }
         teacher, teacher_grid = state.ema.shadow, state.student_grid
-    common = out / "checkpoint-common.pt"
+    common = (out / "checkpoint-common.pt").resolve()
     shutil.copyfile(folder / "checkpoint.pt", common)
     save_json(
         out / "common.json",
         {
-            "path": str(common.relative_to(ROOT)),
+            "path": str(
+                common.relative_to(ROOT)
+                if common.is_relative_to(ROOT)
+                else common
+            ),
             "sha256": sha256(common),
             "global_step": state.step,
             "student_grid": state.student_grid,
@@ -773,8 +808,38 @@ def _seconds_per_update(log_path):
 
 def run_continuation(config):
     """Continue the common checkpoint with or without the GAN term."""
-    out = reserve_output(config["output"])
+    out = _training_output(config)
     _guarded(config, out, _continuation)
+
+
+def validate_common(payload, config):
+    """Reject partial, incompatible or already adversarial starting states."""
+    extra = payload["extra"]
+    grid = time_grid(config["teacher_steps"])
+    final_steps = config["student_steps"][-1]
+    teacher = grid[:: config["teacher_steps"] // (2 * final_steps)]
+    if (
+        extra["kind"] != "progressive"
+        or extra["seed"] != config["seed"]
+        or extra["gan_weight"] != 0
+        or payload["discriminator"] is not None
+        or payload["teacher_grid"] != teacher
+        or payload["student_grid"] != teacher[::2]
+        or payload["global_step"] != extra["target_updates"]
+        or payload["global_step"] != config["updates_per_stage"]
+    ):
+        raise ValueError("Incompatible common checkpoint.")
+    for key in (
+        "model_id",
+        "revision",
+        "dataset_revision",
+        "ema_decay",
+        "pd_microbatch",
+        "effective_batch_size",
+        "student_lr",
+    ):
+        if payload["config"][key] != config[key]:
+            raise ValueError(f"Common checkpoint differs in {key}.")
 
 
 def _continuation(config, out):
@@ -783,6 +848,7 @@ def _continuation(config, out):
     payload = read_checkpoint(init)
     if sha256(init) != config["init_sha256"]:
         raise ValueError("Common checkpoint changed since registration.")
+    validate_common(payload, config)
     branch = out / "checkpoint.pt"
     if config.get("resume") and branch.exists():
         state = restore_state(
@@ -797,9 +863,8 @@ def _continuation(config, out):
         if state.step != config["init_global_step"]:
             raise ValueError("Unexpected common checkpoint step.")
         state.step = 0
-        state.scheduler = torch.optim.lr_scheduler.LambdaLR(
-            state.optimizer, lambda update: 1.0
-        )
+        # The inherited schedule stays constant after warmup. Preserve
+        # its counter and the optimizer moments in every continuation.
         if config["gan_weight"]:
             state.enable_gan(config["gan_weight"])
         state.init_sha256 = config["init_sha256"]
@@ -813,7 +878,7 @@ def _continuation(config, out):
         "kind": "continuation",
         "target_updates": config["continuation_updates"],
         "init_sha256": config["init_sha256"],
-        "warmup_updates": 0,
+        "warmup_updates": payload["extra"]["warmup_updates"],
     }
     history = train_loop(
         state,

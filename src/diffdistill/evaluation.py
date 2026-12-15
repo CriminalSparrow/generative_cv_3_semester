@@ -1,10 +1,11 @@
 """Final stage-2 evaluation: shared 10k noise, FID, timing, diversity.
 
-Every model is evaluated by this one harness in one process: the same
+Each model is evaluated by this harness with the same
 initial noise, the same batch size and timing protocol as the stage-1
 baseline, and Inception features from the saved uint8 PNG files.
 """
 
+import shutil
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -87,6 +88,8 @@ def load_model(spec, base, target):
         return base, {"kind": "teacher", "weights": "frozen"}
     path = ROOT / spec["path"]
     payload = read_checkpoint(path)
+    if payload["student_grid"] != time_grid(32)[:: 32 // spec["steps"]]:
+        raise ValueError("Checkpoint does not match the sampling grid.")
     weights = spec.get("weights", "ema")
     model = clone_module(base, payload[weights])
     identity = {
@@ -97,6 +100,7 @@ def load_model(spec, base, target):
         "global_step": payload["global_step"],
         "gan_weight": payload["extra"]["gan_weight"],
         "seed": payload["extra"]["seed"],
+        "init_sha256": payload["extra"].get("init_sha256"),
     }
     return model.eval().requires_grad_(False).to(target), identity
 
@@ -115,6 +119,25 @@ def run(config):
     save_json(out / "run.json", {"status": "complete"})
 
 
+def evaluation_noise(config, path):
+    """Reuse the exact test tensor across different PyTorch builds."""
+    count = config["final_generated_samples"]
+    if "test_noise_file" not in config:
+        return fixed_noise(count, config["test_seed"], path)
+    shutil.copyfile(ROOT / config["test_noise_file"], path)
+    if sha256(path) != config["test_noise_sha256"]:
+        raise ValueError("Wrong test noise file.")
+    noise = torch.load(path, map_location="cpu", weights_only=True)
+    if (
+        not isinstance(noise, torch.Tensor)
+        or noise.shape != (count, 3, 32, 32)
+        or noise.dtype != torch.float32
+        or not torch.isfinite(noise).all()
+    ):
+        raise ValueError("Invalid noise tensor.")
+    return noise
+
+
 def _run(config, out):
     target = device(config.get("device", "auto"))
     torch.set_num_threads(4)
@@ -123,7 +146,7 @@ def _run(config, out):
     base, scheduler = load_teacher(config, target)
     alphas = scheduler.alphas_cumprod.to(target)
     count = config["final_generated_samples"]
-    noise = fixed_noise(count, config["test_seed"], out / "noise.pt")
+    noise = evaluation_noise(config, out / "noise.pt")
     provenance = {"noise_sha256": sha256(out / "noise.pt")}
     baseline_noise = ROOT / "results" / "baseline" / "noise.pt"
     if baseline_noise.exists():
@@ -135,6 +158,17 @@ def _run(config, out):
     real = np.asarray(
         features(ROOT / "data" / "cifar10-test", target, weights_path=weights)
     )
+    if count == 10000:
+        import json
+
+        source = json.loads((ROOT / "results/data-test.json").read_text())
+        manifest = image_manifest(ROOT / "data/cifar10-test", count)
+        if (
+            source["pixels_sha256"] != manifest["pixels_sha256"]
+            or source["revision"] != config["dataset_revision"]
+        ):
+            raise ValueError("Unexpected CIFAR-10 reference data.")
+        provenance["test_pixels_sha256"] = manifest["pixels_sha256"]
     if len(real) != count:
         raise ValueError(
             "Final FID needs equally sized reference and samples."
@@ -204,11 +238,13 @@ def _run(config, out):
             "completed_at_utc": datetime.now(timezone.utc).isoformat(),
             "num_samples": count,
             "seed": config["test_seed"],
+            "noise_sha256": provenance["noise_sha256"],
             "device": str(target),
             "sampler": "DDIM eta=0, unclipped internal x0",
             "timesteps": grid,
             "nfe_per_image": steps,
             "sampling_seconds": float(np.sum(durations)),
+            "sampling_includes": "DDIM, uint8 conversion and CPU transfer",
             "sampling_ms_per_image": 1000 * float(np.sum(durations)) / count,
             "timing_batch_size": timing_batch,
             "timing_repeats_seconds": repeated,

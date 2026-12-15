@@ -1,7 +1,8 @@
 """Improved precision/recall and diversity diagnostics (Kynkäänniemi 2019).
 
 All distances are Euclidean and computed block-wise so that 10k x 10k
-matrices never materialize. Features come from the FID Inception space.
+matrices reside on CPU, limiting peak accelerator memory.
+Features come from the FID Inception space.
 """
 
 import torch

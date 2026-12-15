@@ -174,6 +174,11 @@ def environment(target=None):
         "python": platform.python_version(),
         "platform": platform.platform(),
         "chip": chip,
+        "gpu": (
+            torch.cuda.get_device_name(target)
+            if target.type == "cuda"
+            else None
+        ),
         "torch": torch.__version__,
         "torchvision": torchvision.__version__,
         "diffusers": diffusers.__version__,

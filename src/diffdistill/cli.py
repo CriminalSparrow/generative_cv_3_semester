@@ -13,7 +13,7 @@ def parser():
         "command",
         choices=["prepare", "baseline", "fid", "train", "pilot", "evaluate"],
     )
-    value.add_argument("--config", default="configs/baseline.json")
+    value.add_argument("--config")
     value.add_argument("--num-samples", type=int)
     value.add_argument("--batch-size", type=int)
     value.add_argument("--output")
@@ -47,7 +47,9 @@ def parser():
 
 def main():
     args = parser().parse_args()
-    config = json.loads(Path(args.config).read_text())
+    default = "stage2" if args.command in STAGE2 else "baseline"
+    path = Path(args.config or f"configs/{default}.json")
+    config = json.loads(path.read_text())
     if args.command in STAGE2:
         stage2(args, config)
         return
@@ -99,6 +101,7 @@ def stage2(args, config):
         if args.updates is not None:
             config["pilot_updates"] = args.updates
 
+        config.setdefault("output", "results/stage2/pilot.json")
         run_pilot(config)
     elif args.command == "train":
         from diffdistill import training
