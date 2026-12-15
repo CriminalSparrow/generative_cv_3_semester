@@ -17,6 +17,11 @@ RUNS = ROOT / "results/stage2"
 FINAL = RUNS / "final"
 DEST = RUNS / "figures"
 SEEDS = (17, 42, 73)
+EXAMPLES = {
+    "vehicles": (8, 13, 20, 25, 28, 37, 56, 62),
+    "animals": (3, 5, 14, 19, 35, 38, 49, 53),
+    "changes": (1, 16, 22, 30, 36, 43, 47, 54),
+}
 GROUPS = ("lambda0", "lambda0.001", "lambda0.01", "lambda0.1")
 LABELS = ("PD", "λ = 0,001", "λ = 0,01", "λ = 0,1")
 COLORS = ("#17334C", "#00857D", "#7751B3", "#C95428")
@@ -125,7 +130,7 @@ def training_curves():
                 continue
             paths = [f"seed{s}-{name}" for s in SEEDS]
             x, y = mean_curve(paths, key, "log")
-            window = 50
+            window = 100
             y = y.reshape(-1, window).mean(1)
             if key == "gan_norm":
                 ax.set_yscale("log")
@@ -251,6 +256,10 @@ def build():
         "# Иллюстрации\n\n"
         "Сборка из журналов и первых 64 изображений каждой модели командой "
         "`python scripts/stage2_figures.py`. Индексы начинаются с нуля.\n\n"
+        "В vehicles.png, animals.png и changes.png сверху вниз показаны "
+        "учитель на 32 и 4 шагах, PD без GAN и три веса GAN по возрастанию. "
+        "Индексы заданы в EXAMPLES. В losses.png каждая точка описывает "
+        "100 последовательных обновлений.\n\n"
         "Отдельный пример перехода получен на CPU из весов C командой "
         "`python scripts/transition.py --device cpu --output "
         "results/stage2/figures/transition.png`. Для неё нужны веса и "
@@ -267,11 +276,10 @@ def build():
         [0, 1, 8, 13, 25, 28, 34, 62],
         "matched.png",
     )
-    tiles(
-        [f"seed17-{name}" for name in GROUPS],
-        [1, 8, 13, 14, 25, 30, 47, 56],
-        "gan.png",
-    )
+    variants = ["teacher-32", "teacher-4"]
+    variants.extend(f"seed17-{group}" for group in GROUPS)
+    for theme, indices in EXAMPLES.items():
+        tiles(variants, indices, f"{theme}.png")
     tiles(["teacher-32", "teacher-4"], [8, 13, 25, 28, 34, 62], "short.png")
 
 

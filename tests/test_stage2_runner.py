@@ -1,4 +1,4 @@
-"""Regression tests for failures before the first validation checkpoint."""
+"""Check training recovery and checkpoint retrieval for the demo."""
 
 import importlib.util
 from pathlib import Path
@@ -67,3 +67,48 @@ def test_restart_when_first_validation_crashed(tmp_path, monkeypatch):
         assert args[args.index("--init") + 1] == str(
             parent / "checkpoint-common.pt"
         )
+
+
+def test_download_matches_release_and_protects_local_files(
+    tmp_path, monkeypatch
+):
+    import json
+    import shutil
+
+    import torch.hub
+
+    spec = importlib.util.spec_from_file_location(
+        "demo", ROOT / "scripts/demo.py"
+    )
+    demo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(demo)
+    (tmp_path / "final").mkdir()
+    manifest = tmp_path / "final/summary.json"
+    shutil.copyfile(ROOT / "results/stage2/final/summary.json", manifest)
+    summary = json.loads(manifest.read_text())
+    assets = {}
+
+    def fetch(url, path, hash_prefix):
+        assets[Path(url).name] = (
+            Path(path).relative_to(tmp_path),
+            hash_prefix,
+        )
+
+    monkeypatch.setattr(torch.hub, "download_url_to_file", fetch)
+    noise = demo.download_release(tmp_path)
+    assert len(assets) == 6
+    assert assets["test-noise.pt"] == (
+        Path("final/noise.pt"),
+        summary["provenance"]["noise_sha256"],
+    )
+    for name, model in summary["models"].items():
+        if name.startswith("seed17-"):
+            identity = model["identity"]
+            assert assets[name + ".pt"] == (
+                Path(identity["checkpoint"]).relative_to("results/stage2"),
+                identity["checkpoint_sha256"],
+            )
+    noise.write_bytes(b"local test")
+    with pytest.raises(ValueError, match="Refusing to replace"):
+        demo.download_release(tmp_path)
+    assert noise.read_bytes() == b"local test"

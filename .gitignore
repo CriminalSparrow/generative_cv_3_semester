@@ -25,3 +25,8 @@ runs/
 *.ckpt
 *.pt.tmp
 .env
+
+# Local setup and diagnostic logs
+results/*.log
+results/baseline/*.log
+!results/baseline/run.log

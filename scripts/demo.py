@@ -55,6 +55,39 @@ def comparison(rows, indices, scale=4):
     return canvas
 
 
+def download_release(root: Path) -> Path:
+    """Fetch the seed-17 checkpoints without replacing local experiments."""
+    from torch.hub import download_url_to_file
+
+    from diffdistill.runtime import sha256
+
+    url = (
+        "https://github.com/CriminalSparrow/generative_cv_3_semester"
+        "/releases/download/hw2-seed17-v1"
+    )
+    summary = json.loads((root / "final/summary.json").read_text())
+    noise = root / "final/noise.pt"
+    files = [("test-noise.pt", noise, summary["provenance"]["noise_sha256"])]
+    for _, name in names(17):
+        if name.startswith("teacher-"):
+            continue
+        model = summary["models"][name]["identity"]
+        path = (
+            root / "seed17-progressive/checkpoint-common.pt"
+            if name == "seed17-C"
+            else root / name / "checkpoint.pt"
+        )
+        files.append((name + ".pt", path, model["checkpoint_sha256"]))
+    for asset, path, digest in files:
+        if path.exists():
+            if sha256(path) != digest:
+                raise ValueError(f"Refusing to replace unrelated {path}")
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        download_url_to_file(f"{url}/{asset}", str(path), hash_prefix=digest)
+    return noise
+
+
 def generate(root, args):
     """Run the original teacher and EMA students with identical noise."""
     import torch
@@ -112,6 +145,11 @@ def main():
     parser.add_argument("--root", type=Path, default=ROOT / "results/stage2")
     parser.add_argument("--seed", type=int, choices=(17, 42, 73), default=17)
     parser.add_argument("--live", action="store_true")
+    parser.add_argument(
+        "--download",
+        action="store_true",
+        help="Get seed 17 weights and noise from GitHub (3.7 GB) for --live",
+    )
     parser.add_argument("--device", default="auto")
     parser.add_argument("--noise", type=Path)
     parser.add_argument("--noise-seed", type=int, default=20261103)
@@ -127,6 +165,10 @@ def main():
     if args.noise and not args.live:
         parser.error("--noise requires --live.")
     root = args.root
+    if args.download:
+        if not args.live or args.seed != 17 or args.noise:
+            parser.error("--download requires --live, seed 17 and no --noise")
+        args.noise = download_release(root)
     if args.live:
         rows, source = generate(root, args)
     else:
